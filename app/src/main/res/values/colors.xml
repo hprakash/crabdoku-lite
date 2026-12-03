@@ -3,4 +3,36 @@
     <color name="colorPrimary">#3F51B5</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Aadu Puli game theme -->
+    <color name="cream">#FBF4E6</color>
+    <color name="cream_2">#F6ECD9</color>
+    <color name="evergreen">#1F4D3A</color>
+    <color name="evergreen_soft">#2F6B4F</color>
+    <color name="ink">#2B2420</color>
+    <color name="red">#D64545</color>
+    <color name="gray">#C9C2B4</color>
+    <color name="goat_ink">#20201E</color>
+    <color name="tiger_orange">#F0924A</color>
+    <color name="scrim">#471F1914</color>
+
+    <!-- Region palette; shuffled per level -->
+    <color name="region_yellow">#FDE48A</color>
+    <color name="region_purple">#C9B6E8</color>
+    <color name="region_orange">#F7B77E</color>
+    <color name="region_pink">#F6A8C4</color>
+    <color name="region_teal">#7FD4C1</color>
+    <color name="region_green">#A9D98C</color>
+    <color name="region_coral">#EF8E8E</color>
+    <color name="region_blue">#9FC6ED</color>
+    <array name="region_palette">
+        <item>@color/region_yellow</item>
+        <item>@color/region_purple</item>
+        <item>@color/region_orange</item>
+        <item>@color/region_pink</item>
+        <item>@color/region_teal</item>
+        <item>@color/region_green</item>
+        <item>@color/region_coral</item>
+        <item>@color/region_blue</item>
+    </array>
 </resources>

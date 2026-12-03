@@ -57,20 +57,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadPromotion() {
         List<PromotionAppModel> promotions = GameUtil.getPromotions(this);
-        if (!promotions.isEmpty()) {
-            currentPromotion = promotions.get(GameUtil.getRandomInt(promotions.size()));
+        if (promotions.isEmpty()) {
+            // All promoted apps are already installed! Skip promotion screen immediately.
+            startGameApp();
+            return;
+        }
+        currentPromotion = promotions.get(GameUtil.getRandomInt(promotions.size()));
 
-            ((TextView) findViewById(R.id.textView)).setText(currentPromotion.getInfoText());
-            ((Button) findViewById(R.id.buttonGetOtherApp)).setText(currentPromotion.getButtonText());
+        ((TextView) findViewById(R.id.textView)).setText(currentPromotion.getInfoText());
+        ((Button) findViewById(R.id.buttonGetOtherApp)).setText(currentPromotion.getButtonText());
 
-            int imageResId = getResources().getIdentifier(currentPromotion.getImageDrawableName(), "drawable", getPackageName());
-            if (imageResId != 0) {
-                ((ImageView) findViewById(R.id.image_sally)).setImageResource(imageResId);
-            }
-            else {
-                // All promoted apps are already installed! Skip promotion screen immediately.
-                startGameApp();
-            }
+        int imageResId = getResources().getIdentifier(currentPromotion.getImageDrawableName(), "drawable", getPackageName());
+        if (imageResId != 0) {
+            ((ImageView) findViewById(R.id.image_sally)).setImageResource(imageResId);
         }
     }
 
@@ -110,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void startGameApp() {
         Intent startIntent = new Intent();
-        startIntent.setClass(MainActivity.this, StartActivity.class);
+        startIntent.setClass(MainActivity.this, GameActivity.class);
         startActivity(startIntent);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) { // API 34+
             overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.right_in, R.anim.left_out);

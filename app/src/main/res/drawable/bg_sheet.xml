@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom sheet: cream, rounded top, ink border on top and sides only. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="-4dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/cream" />
+            <corners android:topLeftRadius="22dp" android:topRightRadius="22dp" />
+            <stroke android:width="3dp" android:color="@color/ink" />
+        </shape>
+    </item>
+</layer-list>

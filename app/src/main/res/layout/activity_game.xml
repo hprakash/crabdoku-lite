@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cream"
+    tools:context=".GameActivity">
+
+    <!-- ============ Game screen ============ -->
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="8dp">
+
+            <!-- Top bar: title + HUD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_topbar"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:text="@string/app_name"
+                        android:textColor="@color/evergreen"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="14dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Game.HudLabel"
+                        android:text="@string/hud_level" />
+
+                    <TextView
+                        android:id="@+id/levelValue"
+                        style="@style/Game.HudValue"
+                        tools:text="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Game.HudLabel"
+                        android:text="@string/hud_goats" />
+
+                    <TextView
+                        android:id="@+id/progressValue"
+                        style="@style/Game.HudValue"
+                        tools:text="0/8" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/mistakesRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/mistake1"
+                        style="@style/Game.MistakeCross" />
+
+                    <ImageView
+                        android:id="@+id/mistake2"
+                        style="@style/Game.MistakeCross" />
+
+                    <ImageView
+                        android:id="@+id/mistake3"
+                        style="@style/Game.MistakeCross" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Board: takes the remaining height, stays square and centred -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp">
+
+                <com.achudev.crabdokulite.view.BoardView
+                    android:id="@+id/boardView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:elevation="3dp" />
+            </FrameLayout>
+
+            <!-- Controls -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/undoBtn"
+                    style="@style/Game.CtrlButton"
+                    android:contentDescription="@string/btn_undo">
+
+                    <TextView style="@style/Game.CtrlIcon" android:text="↶" />
+
+                    <TextView style="@style/Game.CtrlLabel" android:text="@string/btn_undo" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/hintBtn"
+                    style="@style/Game.CtrlButton"
+                    android:contentDescription="@string/btn_hint">
+
+                    <TextView style="@style/Game.CtrlIcon" android:text="💡" />
+
+                    <TextView style="@style/Game.CtrlLabel" android:text="@string/btn_hint" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/restartBtn"
+                    style="@style/Game.CtrlButton.Muted"
+                    android:contentDescription="@string/btn_restart">
+
+                    <TextView
+                        style="@style/Game.CtrlIcon"
+                        android:text="⟲"
+                        android:textColor="@color/ink" />
+
+                    <TextView
+                        style="@style/Game.CtrlLabel"
+                        android:text="@string/btn_restart"
+                        android:textColor="@color/ink" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/solveBtn"
+                    style="@style/Game.CtrlButton.Muted"
+                    android:contentDescription="@string/btn_solve">
+
+                    <TextView style="@style/Game.CtrlIcon" android:text="🧩" />
+
+                    <TextView
+                        style="@style/Game.CtrlLabel"
+                        android:text="@string/btn_solve"
+                        android:textColor="@color/ink" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:alpha="0.65"
+                android:gravity="center"
+                android:text="@string/footer_note"
+                android:textColor="@color/evergreen_soft"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Ad slot (placeholder until an ad SDK is added) -->
+        <FrameLayout
+            android:id="@+id/adSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ad_slot"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_ad_box"
+                android:gravity="center"
+                android:text="@string/ad_placeholder"
+                android:textAllCaps="true"
+                android:textColor="#8C2B2420"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- ============ Tiger chomp (wrong placement) ============ -->
+    <FrameLayout
+        android:id="@+id/chompOverlay"
+        android:layout_width="180dp"
+        android:layout_height="180dp"
+        android:layout_gravity="center"
+        android:clickable="false"
+        android:elevation="20dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/chompGoat"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="center"
+            android:layout_marginBottom="7dp"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/chompTiger"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_gravity="center"
+            android:alpha="0"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_tiger" />
+    </FrameLayout>
+
+    <!-- ============ Result sheet ============ -->
+    <FrameLayout
+        android:id="@+id/resultOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="30dp"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/resultScrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/scrim"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <LinearLayout
+            android:id="@+id/resultSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_sheet"
+            android:clickable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="22dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:id="@+id/resultEmoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="40sp"
+                tools:text="🐐" />
+
+            <TextView
+                android:id="@+id/resultTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:textColor="@color/evergreen"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                tools:text="@string/success_title" />
+
+            <TextView
+                android:id="@+id/resultSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:alpha="0.75"
+                android:gravity="center"
+                android:textColor="@color/ink"
+                android:textSize="14sp"
+                tools:text="@string/success_sub" />
+
+            <Button
+                android:id="@+id/resultBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:textAllCaps="false"
+                android:textColor="@color/cream"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/evergreen"
+                app:cornerRadius="14dp"
+                tools:text="@string/btn_next_level" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
