@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Crabdoku</string>
+    <string name="alphamine_lite">alphamine lite</string>
+    <string name="alphamine_info">Try our new Hit Game!</string>
+    <string name="get_alphamine">Get AlphaMine NOW!</string>
+    <string name="skip">skip</string>
 </resources>
