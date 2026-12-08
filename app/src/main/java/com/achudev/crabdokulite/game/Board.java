@@ -11,7 +11,7 @@ public final class Board {
     public static final int TILES = N * N;
 
     private final int[] regionMap;   // 64 entries, region id 0..7
-    private final int[] solution;    // 8 goat tiles, index = row
+    private final int[] solution;    // 8 piece tiles, index = row
 
     public Board(int[] regionMap, int[] solution) {
         if (regionMap.length != TILES) throw new IllegalArgumentException("regionMap must have 64 entries");

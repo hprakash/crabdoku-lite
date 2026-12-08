@@ -38,7 +38,7 @@ public class GameStateTest {
     }
 
     @Test
-    public void placingAllEightGoatsWins() {
+    public void placingAllEightPiecesWins() {
         int[] sol = board.getSolution();
         for (int i = 0; i < sol.length - 1; i++) {
             assertEquals(GameState.PlaceResult.CORRECT, state.place(sol[i]));
@@ -85,36 +85,36 @@ public class GameStateTest {
 
     @Test
     public void placingClearsMarkAndUndoRestoresIt() {
-        int goat = board.getSolution()[3];
-        state.toggleMark(goat);
-        assertEquals(GameState.PlaceResult.CORRECT, state.place(goat));
-        assertFalse(state.hasManualMark(goat));
+        int piece = board.getSolution()[3];
+        state.toggleMark(piece);
+        assertEquals(GameState.PlaceResult.CORRECT, state.place(piece));
+        assertFalse(state.hasManualMark(piece));
         assertTrue(state.undo());
-        assertFalse(state.hasGoat(goat));
-        assertTrue(state.hasManualMark(goat));
+        assertFalse(state.hasPiece(piece));
+        assertTrue(state.hasManualMark(piece));
     }
 
     @Test
-    public void goatTileIgnoresTapsAndSecondPlacement() {
-        int goat = board.getSolution()[0];
-        state.place(goat);
-        assertFalse(state.toggleMark(goat));
-        assertEquals(GameState.PlaceResult.IGNORED, state.place(goat));
+    public void pieceTileIgnoresTapsAndSecondPlacement() {
+        int piece = board.getSolution()[0];
+        state.place(piece);
+        assertFalse(state.toggleMark(piece));
+        assertEquals(GameState.PlaceResult.IGNORED, state.place(piece));
     }
 
     @Test
     public void autoMarksCoverRowColumnRegionAndNeighbours() {
-        int goat = board.getSolution()[2];
-        state.place(goat);
+        int piece = board.getSolution()[2];
+        state.place(piece);
         boolean[] auto = state.autoMarked();
-        int r = Board.row(goat), c = Board.col(goat);
-        assertFalse("goat tile itself is not marked", auto[goat]);
+        int r = Board.row(piece), c = Board.col(piece);
+        assertFalse("piece tile itself is not marked", auto[piece]);
         for (int t = 0; t < Board.TILES; t++) {
-            if (t == goat) continue;
+            if (t == piece) continue;
             int tr = Board.row(t), tc = Board.col(t);
             boolean expected = tr == r || tc == c
                     || (Math.abs(tr - r) <= 1 && Math.abs(tc - c) <= 1)
-                    || board.regionOf(t) == board.regionOf(goat);
+                    || board.regionOf(t) == board.regionOf(piece);
             assertEquals("tile " + t, expected, auto[t]);
         }
         state.undo();
@@ -140,7 +140,7 @@ public class GameStateTest {
         state.place(single);
         int hint = state.findHintTile(new Random(7));
         assertTrue(board.isSolutionTile(hint));
-        assertFalse(state.hasGoat(hint));
+        assertFalse(state.hasPiece(hint));
     }
 
     @Test
@@ -186,8 +186,8 @@ public class GameStateTest {
         assertEquals(state.getBoardIndex(), back.getBoardIndex());
         assertEquals(state.getLevel(), back.getLevel());
         assertEquals(2, back.getPlacedCount());
-        assertTrue(back.hasGoat(sol[0]));
-        assertTrue(back.hasGoat(sol[4]));
+        assertTrue(back.hasPiece(sol[0]));
+        assertTrue(back.hasPiece(sol[4]));
         assertTrue(back.hasManualMark(wrongTile(3)));
         assertEquals(1, back.getMistakes());
         assertEquals(GameState.Status.PLAYING, back.getStatus());

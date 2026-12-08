@@ -4,7 +4,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Aadu Puli game theme -->
+    <!-- Game theme -->
     <color name="cream">#FBF4E6</color>
     <color name="cream_2">#F6ECD9</color>
     <color name="evergreen">#1F4D3A</color>
@@ -12,8 +12,6 @@
     <color name="ink">#2B2420</color>
     <color name="red">#D64545</color>
     <color name="gray">#C9C2B4</color>
-    <color name="goat_ink">#20201E</color>
-    <color name="tiger_orange">#F0924A</color>
     <color name="scrim">#471F1914</color>
 
     <!-- Region palette; shuffled per level -->

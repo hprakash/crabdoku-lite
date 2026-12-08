@@ -25,11 +25,11 @@ public final class GameState {
     public enum Status { PLAYING, SUCCESS, FAILED }
 
     public enum PlaceResult {
-        /** Not playing, or a goat is already on the tile. Nothing changed. */
+        /** Not playing, or a piece is already on the tile. Nothing changed. */
         IGNORED,
-        /** Correct goat, puzzle not finished yet. */
+        /** Correct piece, puzzle not finished yet. */
         CORRECT,
-        /** Correct goat and it was the eighth: status is now SUCCESS. */
+        /** Correct piece and it was the eighth: status is now SUCCESS. */
         SOLVED,
         /** Wrong tile: one mistake added, still playing. */
         WRONG,
@@ -83,7 +83,7 @@ public final class GameState {
     public boolean isAutoSolved() { return autoSolved; }
     public boolean canUndo() { return isPlaying() && !history.isEmpty(); }
     public int getPlacedCount() { return placed.size(); }
-    public boolean hasGoat(int tile) { return placed.contains(tile); }
+    public boolean hasPiece(int tile) { return placed.contains(tile); }
     public boolean hasManualMark(int tile) { return manualMarks.contains(tile); }
 
     /** Colour slot (0..7) for the region of this tile. */
@@ -94,8 +94,8 @@ public final class GameState {
     public int[] getPalette() { return palette.clone(); }
 
     /**
-     * Tiles that are automatically crossed out by the goats on the board:
-     * each goat's row, column, region and 8 neighbours, minus goat tiles.
+     * Tiles that are automatically crossed out by the pieces on the board:
+     * each piece's row, column, region and 8 neighbours, minus piece tiles.
      * Never stored, always recomputed, so undo stays correct.
      */
     public boolean[] autoMarked() {
@@ -129,7 +129,7 @@ public final class GameState {
         return true;
     }
 
-    /** Double tap: try to place a goat. */
+    /** Double tap: try to place a creature. */
     public PlaceResult place(int tile) {
         if (!isPlaying() || placed.contains(tile)) return PlaceResult.IGNORED;
         if (board.isSolutionTile(tile)) {
@@ -150,7 +150,7 @@ public final class GameState {
         return PlaceResult.WRONG;
     }
 
-    /** Undo the last mark toggle or correct goat. Mistakes are never undone. */
+    /** Undo the last mark toggle or correct piece. Mistakes are never undone. */
     public boolean undo() {
         if (!canUndo()) return false;
         Move last = history.pop();
@@ -164,7 +164,7 @@ public final class GameState {
     }
 
     /**
-     * Tile to highlight as a hint: the 1-tile region first (if its goat is not
+     * Tile to highlight as a hint: the 1-tile region first (if its piece is not
      * placed yet), otherwise a random unplaced solution tile. -1 if none.
      */
     public int findHintTile(Random random) {
@@ -184,7 +184,7 @@ public final class GameState {
         return remaining.get(random.nextInt(remaining.size()));
     }
 
-    /** Place every remaining goat and finish as "Solved". */
+    /** Place every remaining piece and finish as "Solved". */
     public boolean solve() {
         if (!isPlaying()) return false;
         for (int t : board.getSolution()) placed.add(t);

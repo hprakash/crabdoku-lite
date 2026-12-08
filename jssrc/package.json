@@ -1,0 +1,16 @@
+{
+  "name": "aadu-puli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aadu Puli (ஆடு புலி) — 8x8 goat-placement logic puzzle",
+  "scripts": {
+    "generate": "node tools/batch_generate.js 60 240000",
+    "generate:more": "node tools/batch_generate_more.js 50 1200000",
+    "test": "node tests/test_dom.js && node tests/test_dom2.js",
+    "test:square": "node tests/check_square.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "puppeteer-core": "^22.0.0"
+  }
+}

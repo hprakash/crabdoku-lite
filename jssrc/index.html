@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Aadu Puli · ஆடு புலி</title>
+<style>
+  :root{
+    --cream: #FBF4E6;
+    --cream-2: #F6ECD9;
+    --evergreen: #1F4D3A;
+    --evergreen-soft: #2F6B4F;
+    --ink: #2B2420;
+    --line: #2B2420;
+    --red: #D64545;
+    --gray: #C9C2B4;
+    --white: #FFFFFF;
+    --shadow: 0 2px 6px rgba(43,36,32,0.12);
+  }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    min-height:100%;
+    background: #15201b;
+    font-family: "Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Fixed 9:16 portrait stage, sized to fit the viewport either way */
+  #stage{
+    position:relative;
+    width: min(100vw, 56.25vh);
+    height: min(100vh, 177.78vw);
+    aspect-ratio: 9 / 16;
+    background: var(--cream);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 20px 50px rgba(0,0,0,0.45);
+  }
+  @media (min-width: 540px){
+    #stage{ border-radius: 28px; }
+  }
+  #app{
+    width:100%;
+    flex: 1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 10px 10px 8px;
+    overflow:auto;
+  }
+  #ad-slot{
+    flex: 0 0 auto;
+    width:100%;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    background: var(--cream-2);
+    border-top: 2px solid rgba(31,77,58,0.18);
+  }
+  #ad-slot .ad-box{
+    width:100%;
+    height: 64px;
+    border: 2px dashed rgba(43,36,32,0.35);
+    border-radius: 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: rgba(43,36,32,0.55);
+    text-transform: uppercase;
+    background: repeating-linear-gradient(
+      135deg,
+      rgba(43,36,32,0.045),
+      rgba(43,36,32,0.045) 10px,
+      rgba(43,36,32,0.09) 10px,
+      rgba(43,36,32,0.09) 20px
+    );
+  }
+  .topbar{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--cream-2);
+    border-radius: 14px;
+    border: 2px solid rgba(31,77,58,0.15);
+    margin-bottom: 8px;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    line-height:1.08;
+  }
+  .title-en{
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--evergreen);
+    letter-spacing: 0.3px;
+    white-space:nowrap;
+  }
+  .title-ta{
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--evergreen-soft);
+    white-space:nowrap;
+  }
+  .hud{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .hud-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1px;
+  }
+  .hud-label{
+    font-size: 8px;
+    text-transform:uppercase;
+    letter-spacing: 0.6px;
+    color: var(--evergreen-soft);
+    font-weight: 700;
+  }
+  .hud-value{
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--evergreen);
+  }
+  .mistakes{
+    display:flex;
+    gap:4px;
+    margin-top:2px;
+  }
+  .mistake-cross{
+    width:24px; height:24px;
+    position:relative;
+  }
+  .mistake-cross svg{ width:100%; height:100%; display:block; }
+  .board-area{
+    flex: 1 1 auto;
+    min-height: 0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 6px 0;
+  }
+  #board-wrap{
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    aspect-ratio: 1 / 1;
+    position:relative;
+    border-radius: 18px;
+    overflow:hidden;
+    box-shadow: var(--shadow);
+    border: 3px solid var(--white);
+    background: var(--white);
+    flex: 0 0 auto;
+  }
+  #board{
+    position:absolute;
+    inset:0;
+    display:grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+  }
+  .tile{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border: 1px solid var(--white);
+    border-radius: 2px;
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .tile .goat-icon, .tile .mark-icon, .tile .wrong-icon{
+    position:absolute;
+    inset: 8%;
+    pointer-events:none;
+  }
+  .tile .mark-icon{
+    inset: 22%;
+  }
+  .tile .wrong-icon{
+    inset: 10%;
+    animation: wrongShake 0.5s ease-in-out;
+  }
+  @keyframes wrongShake{
+    0%, 100%{ transform: translateX(0); }
+    20%{ transform: translateX(-4%); }
+    40%{ transform: translateX(4%); }
+    60%{ transform: translateX(-3%); }
+    80%{ transform: translateX(3%); }
+  }
+  .tile.hint-glow::after{
+    content:"";
+    position:absolute; inset:0;
+    background: rgba(255,255,255,0.55);
+    animation: pulseGlow 0.9s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ opacity:0.15; }
+    50%{ opacity:0.75; }
+  }
+  .row-label-col, .col-label-row{
+    display:none;
+  }
+  #controls{
+    width:100%;
+    display:flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .ctrl-btn{
+    flex: 1 1 0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:0;
+    padding: 4px 3px;
+    border-radius: 10px;
+    border: 1.5px solid var(--evergreen);
+    background: var(--white);
+    color: var(--evergreen);
+    cursor:pointer;
+    box-shadow: var(--shadow);
+  }
+  .ctrl-icon{ font-size: 15px; line-height:1.2; }
+  .ctrl-label{
+    font-size: 7.5px;
+    font-weight: 800;
+    text-transform:uppercase;
+    letter-spacing: 0.2px;
+  }
+  .ctrl-btn:active{ transform: translateY(1px); }
+  .ctrl-btn:disabled{
+    opacity: 0.45;
+    cursor:default;
+  }
+  .ctrl-btn.ctrl-btn-muted{
+    border-color: rgba(43,36,32,0.3);
+    color: var(--ink);
+  }
+
+  #overlay{
+    position:absolute; inset:0;
+    display:none;
+    z-index: 50;
+  }
+  #overlay.show{ display:block; }
+  .overlay-scrim{
+    position:absolute; inset:0;
+    background: rgba(31,25,20,0.28);
+  }
+  .overlay-sheet{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    background: var(--cream);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border: 3px solid var(--ink);
+    border-bottom: none;
+    padding: 22px 22px calc(16px + env(safe-area-inset-bottom));
+    text-align:center;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+    animation: sheetUp 0.22s ease-out;
+  }
+  @keyframes sheetUp{
+    from{ transform: translateY(100%); }
+    to{ transform: translateY(0); }
+  }
+  .overlay-emoji{ font-size: 40px; margin-bottom: 2px; }
+  .overlay-title{
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--evergreen);
+    margin-bottom: 4px;
+  }
+  .overlay-sub{
+    font-size: 13px;
+    color: var(--ink);
+    opacity:0.75;
+    margin-bottom: 14px;
+  }
+  .overlay-btn{
+    display:inline-block;
+    width:100%;
+    padding: 13px 26px;
+    border-radius: 14px;
+    background: var(--evergreen);
+    color: var(--cream);
+    font-weight: 800;
+    font-size: 16px;
+    cursor:pointer;
+    border:none;
+  }
+
+  #chomp-overlay{
+    position:fixed; inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index: 60;
+    pointer-events:none;
+  }
+  #chomp-overlay.show{ display:flex; }
+  .chomp-stage{
+    width: 180px;
+    height: 180px;
+    position:relative;
+  }
+  .chomp-goat{
+    position:absolute;
+    width: 70px; height:70px;
+    left: 50%; top: 46%;
+    transform: translate(-50%,-50%);
+    animation: chompGoat 0.9s ease-in forwards;
+  }
+  .chomp-tiger{
+    position:absolute;
+    width: 160px; height:160px;
+    left:50%; top:50%;
+    transform: translate(-50%,-50%) scale(0.4);
+    opacity:0;
+    animation: chompTiger 0.9s ease-in-out forwards;
+  }
+  @keyframes chompGoat{
+    0%{ opacity:1; transform: translate(-50%,-50%) scale(1); }
+    55%{ opacity:1; transform: translate(-50%,-50%) scale(0.9); }
+    75%{ opacity:0.6; transform: translate(-50%,-50%) scale(0.45); }
+    100%{ opacity:0; transform: translate(-50%,-50%) scale(0.1); }
+  }
+  @keyframes chompTiger{
+    0%{ opacity:0; transform: translate(-50%,-50%) scale(0.5) rotate(-6deg); }
+    30%{ opacity:1; transform: translate(-50%,-50%) scale(1.05) rotate(3deg); }
+    55%{ opacity:1; transform: translate(-50%,-50%) scale(0.92) rotate(-4deg); }
+    80%{ opacity:1; transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+    100%{ opacity:0; transform: translate(-50%,-50%) scale(0.85); }
+  }
+  .footer-note{
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--evergreen-soft);
+    opacity: 0.65;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="title-en">Aadu Puli</div>
+      <div class="title-ta">ஆடு புலி</div>
+    </div>
+    <div class="hud">
+      <div class="hud-item">
+        <div class="hud-label">Lv</div>
+        <div class="hud-value" id="levelValue">1</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Goats</div>
+        <div class="hud-value" id="progressValue">0/8</div>
+      </div>
+      <div class="hud-item">
+        <div class="mistakes" id="mistakesRow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-area">
+    <div id="board-wrap">
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button class="ctrl-btn" id="undoBtn" title="Undo"><span class="ctrl-icon">↶</span><span class="ctrl-label">Undo</span></button>
+    <button class="ctrl-btn" id="hintBtn" title="Hint"><span class="ctrl-icon">💡</span><span class="ctrl-label">Hint</span></button>
+    <button class="ctrl-btn ctrl-btn-muted" id="restartBtn" title="Restart"><span class="ctrl-icon">⟲</span><span class="ctrl-label">Restart</span></button>
+    <button class="ctrl-btn ctrl-btn-muted" id="solveBtn" title="Solve"><span class="ctrl-icon">🧩</span><span class="ctrl-label">Solve</span></button>
+  </div>
+
+  <div class="footer-note">Tap to mark · Double-tap to place a goat</div>
+</div>
+
+<div id="ad-slot">
+  <div class="ad-box">Ad Placeholder &mdash; ad comes here</div>
+</div>
+
+<div id="overlay">
+  <div class="overlay-scrim"></div>
+  <div class="overlay-sheet">
+    <div class="overlay-emoji" id="overlayEmoji">🐐</div>
+    <div class="overlay-title" id="overlayTitle">Success!</div>
+    <div class="overlay-sub" id="overlaySub">All eight goats are safe.</div>
+    <button class="overlay-btn" id="overlayBtn">Next Level</button>
+  </div>
+</div>
+</div>
+
+<div id="chomp-overlay">
+  <div class="chomp-stage">
+    <div class="chomp-goat" id="chompGoat"></div>
+    <div class="chomp-tiger" id="chompTiger"></div>
+  </div>
+</div>
+
+<script>
+/* ===================== Icons ===================== */
+
+function goatSVG(fill){
+  fill = fill || '#FFFFFF';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g>
+      <path d="M30 28 L20 8 L38 18 Z" fill="${fill}" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M70 28 L80 8 L62 18 Z" fill="${fill}" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M38 14 Q32 4 26 10" fill="none" stroke="#20201e" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M62 14 Q68 4 74 10" fill="none" stroke="#20201e" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="50" cy="55" rx="34" ry="30" fill="${fill}" stroke="#20201e" stroke-width="4.5"/>
+      <path d="M18 46 Q8 52 16 64" fill="${fill}" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M82 46 Q92 52 84 64" fill="${fill}" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="38" cy="52" r="4.2" fill="#20201e"/>
+      <circle cx="62" cy="52" r="4.2" fill="#20201e"/>
+      <path d="M44 66 Q50 71 56 66" fill="none" stroke="#20201e" stroke-width="3.6" stroke-linecap="round"/>
+      <ellipse cx="50" cy="63" rx="6" ry="4" fill="#f3d9c4" stroke="#20201e" stroke-width="2.6"/>
+    </g>
+  </svg>`;
+}
+
+function tigerSVG(){
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g>
+      <path d="M22 20 L10 2 L30 12 Z" fill="#F0924A" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M78 20 L90 2 L70 12 Z" fill="#F0924A" stroke="#20201e" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="54" rx="38" ry="33" fill="#F0924A" stroke="#20201e" stroke-width="5"/>
+      <ellipse cx="50" cy="62" rx="20" ry="16" fill="#FDF0DD" stroke="#20201e" stroke-width="3.6"/>
+      <path d="M24 30 L34 42 M30 24 L38 40 M76 30 L66 42 M70 24 L62 40" stroke="#20201e" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="37" cy="50" r="5" fill="#fff" stroke="#20201e" stroke-width="3"/>
+      <circle cx="63" cy="50" r="5" fill="#fff" stroke="#20201e" stroke-width="3"/>
+      <circle cx="37" cy="51" r="2" fill="#20201e"/>
+      <circle cx="63" cy="51" r="2" fill="#20201e"/>
+      <path d="M50 56 L46 62 L54 62 Z" fill="#20201e"/>
+      <path d="M50 62 Q38 76 28 68 M50 62 Q62 76 72 68" fill="none" stroke="#20201e" stroke-width="4" stroke-linecap="round"/>
+      <path d="M30 70 Q50 86 70 70" fill="#fff" stroke="#20201e" stroke-width="4"/>
+      <path d="M36 70 L34 80 M44 73 L43 82 M56 73 L57 82 M64 70 L66 80" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+function crossSVG(active){
+  const color = active ? '#D64545' : '#C9C2B4';
+  return `<svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="${color}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+}
+
+function markSVG(){
+  return `<svg viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" style="filter:drop-shadow(0 0 1.5px rgba(0,0,0,0.55));"/></svg>`;
+}
+
+function wrongCrossSVG(){
+  return `<svg viewBox="0 0 24 24"><path d="M4 4 L20 20 M20 4 L4 20" stroke="#D64545" stroke-width="5.2" stroke-linecap="round" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35));"/></svg>`;
+}
+
+/* ===================== Haptics ===================== */
+
+function vibrate(pattern){
+  try{
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch(e){ /* ignore — vibration may be blocked in a sandboxed context */ }
+}
+
+/* ===================== Palette ===================== */
+
+const PALETTE = [
+  '#FDE48A', // yellow
+  '#C9B6E8', // purple
+  '#F7B77E', // orange
+  '#F6A8C4', // pink
+  '#7FD4C1', // teal
+  '#A9D98C', // green
+  '#EF8E8E', // red/coral
+  '#9FC6ED', // blue
+];
+
+/* ===================== Board data ===================== */
+
+const N = 8;
+function idx(r,c){ return r*8+c; }
+function rc(i){ return [Math.floor(i/8), i%8]; }
+const ROW_LABELS = ['A','B','C','D','E','F','G','H'];
+
+/* BOARDS_DATA is populated below with pre-validated level definitions.
+   Each entry: { regionMap: number[64] (0-7), solution: number[8] (tile index per row), sizes: number[8] } */
+const BOARDS_DATA = [{"regionMap":[4,4,4,4,6,6,6,6,4,6,6,6,6,6,6,6,4,6,6,6,1,1,2,2,7,5,5,5,5,5,5,2,7,0,5,7,7,3,5,5,7,7,7,7,7,3,5,5,7,7,7,7,7,3,5,5,7,7,7,7,7,3,3,5],"solution":[0,10,20,31,33,46,51,61],"sizes":[1,2,3,5,6,14,14,19]},{"regionMap":[6,6,6,1,5,5,5,5,6,6,3,1,5,5,5,4,6,6,3,3,5,5,5,4,6,6,6,3,3,5,5,4,6,6,6,4,4,4,4,4,7,6,6,6,0,7,2,2,7,7,7,7,7,7,7,2,7,7,7,7,7,7,7,7],"solution":[3,13,18,24,38,44,55,57],"sizes":[1,2,3,5,8,12,16,17]},{"regionMap":[7,7,7,3,3,3,4,4,7,7,7,3,3,4,4,4,7,7,7,7,2,2,4,6,7,7,0,7,2,6,4,6,7,7,7,7,6,6,6,6,5,5,5,7,5,6,6,6,5,5,5,5,5,6,1,6,5,5,5,5,5,6,1,6],"solution":[3,15,20,26,32,45,49,62],"sizes":[1,2,3,5,7,14,14,18]},{"regionMap":[7,1,2,2,6,6,6,6,7,1,2,6,6,6,6,6,7,7,7,6,5,6,6,6,7,7,7,7,5,6,6,6,3,3,7,7,5,5,5,6,3,3,7,7,0,5,5,5,7,3,7,7,4,4,5,5,7,7,7,7,4,4,4,4],"solution":[3,9,22,26,32,44,55,61],"sizes":[1,2,3,5,6,10,17,20]},{"regionMap":[3,2,2,7,7,7,7,7,3,2,4,7,7,7,7,7,3,3,4,4,4,7,7,7,6,3,4,4,7,7,0,7,6,6,4,4,5,5,5,7,6,6,4,1,5,5,5,5,6,6,6,1,5,5,5,5,6,6,6,6,6,6,5,5],"solution":[1,12,16,30,34,47,51,61],"sizes":[1,2,3,5,9,13,14,17]},{"regionMap":[6,6,6,6,6,0,7,7,6,6,6,7,7,7,7,7,6,1,1,7,7,7,7,7,6,4,4,4,7,7,7,7,6,6,4,4,4,7,5,7,6,6,6,5,5,5,5,7,6,2,2,2,5,3,3,7,6,6,6,6,5,3,3,3],"solution":[5,15,17,27,32,44,50,62],"sizes":[1,2,3,5,6,7,20,20]},{"regionMap":[7,7,2,6,6,6,6,6,0,7,2,2,6,6,6,6,7,7,7,7,6,6,6,6,7,4,4,4,6,3,5,6,7,7,7,4,4,3,5,5,7,7,7,4,4,3,3,5,7,1,1,4,4,5,3,5,5,5,5,5,5,5,5,5],"solution":[2,8,19,31,36,46,49,61],"sizes":[1,2,3,5,9,14,15,15]},{"regionMap":[6,6,6,6,6,6,4,4,6,6,6,6,4,4,4,4,6,6,6,6,4,0,4,4,3,3,3,7,7,7,7,4,3,5,5,5,7,7,7,7,3,5,5,5,5,5,7,7,5,5,2,2,7,7,7,7,5,1,1,2,7,7,7,7],"solution":[4,15,21,24,34,46,51,57],"sizes":[1,2,3,5,10,11,14,18]},{"regionMap":[7,7,7,6,6,6,3,3,7,7,7,7,1,6,3,3,7,7,7,7,1,6,3,6,7,7,7,7,5,6,6,6,7,2,2,2,5,5,6,6,7,7,4,5,5,6,6,6,7,4,4,5,5,6,0,6,7,4,4,4,5,5,5,6],"solution":[7,12,16,29,33,43,54,58],"sizes":[1,2,3,5,6,10,17,20]},{"regionMap":[6,6,6,6,5,5,5,5,6,6,6,6,2,5,5,5,6,6,6,6,2,2,5,5,6,4,4,6,6,3,3,5,4,4,4,7,7,7,3,5,4,1,1,7,7,7,3,5,7,7,7,7,7,7,3,5,7,0,7,7,7,7,7,7],"solution":[3,15,20,30,32,42,53,57],"sizes":[1,2,3,5,6,13,15,19]},{"regionMap":[7,7,7,7,7,7,7,7,7,3,7,7,7,7,7,7,3,3,3,7,2,7,7,7,4,4,3,7,2,6,6,6,4,4,6,1,2,6,5,5,4,4,6,1,6,6,5,5,6,6,6,6,6,5,5,5,6,6,6,6,6,6,0,5],"solution":[5,9,20,24,35,47,50,62],"sizes":[1,2,3,5,6,8,19,20]},{"regionMap":[7,1,7,7,7,7,7,7,7,1,7,7,0,4,7,7,7,7,7,4,4,4,4,7,7,6,6,6,4,4,4,7,5,5,5,6,6,2,2,2,5,5,6,6,6,6,6,6,5,5,5,6,3,6,6,6,5,5,3,3,3,3,6,6],"solution":[1,12,18,29,39,40,54,59],"sizes":[1,2,3,5,8,10,17,18]},{"regionMap":[4,4,7,1,7,7,7,7,4,4,7,1,7,7,7,7,4,4,7,7,7,5,5,5,4,4,4,7,7,2,5,5,4,4,3,3,7,2,2,5,6,6,6,3,3,3,5,5,6,6,6,6,6,5,5,5,6,6,6,6,6,5,0,5],"solution":[3,8,18,29,39,44,49,62],"sizes":[1,2,3,5,11,13,13,16]},{"regionMap":[5,7,1,1,7,7,7,7,5,7,7,7,7,7,7,7,5,7,7,4,4,7,7,7,5,5,4,4,4,4,3,3,5,5,5,5,4,3,3,6,6,5,5,5,4,3,6,6,6,6,6,6,6,6,6,0,6,6,6,6,6,2,2,2],"solution":[3,9,20,30,34,40,55,61],"sizes":[1,2,3,5,8,12,16,17]},{"regionMap":[7,7,7,7,3,3,3,4,7,7,7,2,2,3,3,4,7,7,7,2,7,6,4,4,7,7,7,7,7,6,0,4,7,7,7,7,6,6,6,4,1,1,6,6,6,6,4,4,5,5,5,6,5,6,6,6,5,5,5,5,5,6,6,6],"solution":[4,15,19,30,34,40,53,57],"sizes":[1,2,3,5,8,9,16,20]},{"regionMap":[6,6,6,6,6,6,6,6,4,6,1,1,3,6,6,6,4,7,3,3,3,6,5,6,4,7,7,3,2,5,5,5,4,4,7,2,2,5,5,7,4,4,7,5,5,5,5,7,7,7,7,5,5,7,7,7,7,7,7,7,7,7,0,7],"solution":[7,10,20,24,35,45,49,62],"sizes":[1,2,3,5,7,12,14,20]},{"regionMap":[5,5,5,5,1,6,6,6,5,5,5,5,1,4,6,6,7,7,4,5,4,4,6,6,7,7,4,4,4,4,2,6,7,7,7,4,7,7,2,6,3,7,7,7,7,7,2,6,3,3,0,7,7,6,6,6,3,3,7,7,6,6,6,6],"solution":[4,15,19,29,33,46,50,56],"sizes":[1,2,3,5,9,9,17,18]},{"regionMap":[7,7,7,7,7,7,7,7,7,0,7,7,7,7,7,2,7,3,7,7,7,5,7,2,3,3,6,6,7,5,5,2,3,3,6,6,1,1,5,5,6,6,6,6,6,4,5,5,6,6,6,6,4,4,4,5,6,6,6,6,4,4,4,5],"solution":[3,9,23,24,36,46,50,61],"sizes":[1,2,3,5,7,9,17,20]},{"regionMap":[7,5,5,5,0,6,6,6,7,5,5,5,5,6,6,6,7,4,5,4,6,6,6,6,7,4,4,4,3,3,6,6,7,4,7,7,3,3,3,6,7,7,7,7,7,2,2,6,7,1,7,7,7,7,2,6,7,1,7,7,6,6,6,6],"solution":[4,10,23,27,37,40,54,57],"sizes":[1,2,3,5,6,8,19,20]},{"regionMap":[1,7,7,6,6,0,6,6,1,7,7,7,6,6,6,6,7,7,7,7,4,6,6,6,7,7,7,7,4,6,2,6,7,4,4,4,4,2,2,6,3,3,3,3,4,4,4,5,5,3,5,5,5,4,4,5,5,5,5,5,5,5,5,5],"solution":[5,8,23,26,38,44,49,59],"sizes":[1,2,3,5,11,14,14,14]}];
+
+/* ===================== Game state ===================== */
+
+let state = null; // current attempt state
+let usedBoardIndices = [];
+
+function pickBoardIndex(){
+  if (usedBoardIndices.length >= BOARDS_DATA.length) usedBoardIndices = [];
+  let i;
+  do { i = Math.floor(Math.random()*BOARDS_DATA.length); } while (usedBoardIndices.includes(i) && BOARDS_DATA.length>1);
+  usedBoardIndices.push(i);
+  return i;
+}
+
+function shuffledPalette(){
+  const a = PALETTE.slice();
+  for (let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function newAttempt(boardIndex, level){
+  const b = BOARDS_DATA[boardIndex];
+  return {
+    boardIndex,
+    level,
+    regionMap: b.regionMap,
+    solution: new Set(b.solution),
+    placed: new Map(),   // tile -> regionId (correct goats only)
+    manualMarks: new Set(),
+    mistakes: 0,
+    history: [],         // {type:'mark', tile} | {type:'place', tile, hadManualMark}
+    status: 'playing',   // playing | success | failed
+    animating: false,
+    hintTile: -1,
+    wrongTile: -1,
+    autoSolved: false,
+    palette: shuffledPalette(), // color assignment is independent of region size order
+  };
+}
+
+function regionOf(tile){ return state.regionMap[tile]; }
+
+function autoMarkedTiles(){
+  const marked = new Set();
+  for (const [tile] of state.placed){
+    const [r,c] = rc(tile);
+    const reg = regionOf(tile);
+    for (let k=0;k<8;k++){
+      marked.add(idx(r,k));
+      marked.add(idx(k,c));
+    }
+    for (let dr=-1; dr<=1; dr++){
+      for (let dc=-1; dc<=1; dc++){
+        const nr=r+dr, nc=c+dc;
+        if (nr>=0&&nr<8&&nc>=0&&nc<8) marked.add(idx(nr,nc));
+      }
+    }
+    for (let i=0;i<64;i++) if (state.regionMap[i]===reg) marked.add(i);
+  }
+  for (const [tile] of state.placed) marked.delete(tile);
+  return marked;
+}
+
+/* ===================== Rendering ===================== */
+
+const boardEl = document.getElementById('board');
+const levelValueEl = document.getElementById('levelValue');
+const progressValueEl = document.getElementById('progressValue');
+const mistakesRowEl = document.getElementById('mistakesRow');
+const undoBtn = document.getElementById('undoBtn');
+const hintBtn = document.getElementById('hintBtn');
+const restartBtn = document.getElementById('restartBtn');
+const solveBtn = document.getElementById('solveBtn');
+const overlayEl = document.getElementById('overlay');
+const overlayEmoji = document.getElementById('overlayEmoji');
+const overlayTitle = document.getElementById('overlayTitle');
+const overlaySub = document.getElementById('overlaySub');
+const overlayBtn = document.getElementById('overlayBtn');
+const chompOverlay = document.getElementById('chomp-overlay');
+const chompGoatEl = document.getElementById('chompGoat');
+const chompTigerEl = document.getElementById('chompTiger');
+
+chompTigerEl.innerHTML = tigerSVG();
+
+let tileEls = [];
+
+function buildBoardDOM(){
+  boardEl.innerHTML = '';
+  tileEls = [];
+  for (let i=0;i<64;i++){
+    const d = document.createElement('div');
+    d.className = 'tile';
+    d.dataset.tile = i;
+    d.addEventListener('click', onTileClick);
+    boardEl.appendChild(d);
+    tileEls.push(d);
+  }
+}
+buildBoardDOM();
+
+/* Force the board to stay perfectly square: CSS aspect-ratio can lose the fight
+   against a flex parent whose two axes are constrained independently (width
+   capped by the portrait stage, height by the flex column), which stretches
+   the grid into a rectangle. Pin an explicit pixel side instead. */
+const boardAreaEl = document.querySelector('.board-area');
+const boardWrapEl = document.getElementById('board-wrap');
+
+function fitBoardSquare(){
+  const w = boardAreaEl.clientWidth;
+  const h = boardAreaEl.clientHeight;
+  const side = Math.floor(Math.min(w, h));
+  if (side > 0){
+    boardWrapEl.style.width = side + 'px';
+    boardWrapEl.style.height = side + 'px';
+  }
+}
+fitBoardSquare();
+if (typeof ResizeObserver !== 'undefined'){
+  new ResizeObserver(fitBoardSquare).observe(boardAreaEl);
+} else {
+  window.addEventListener('resize', fitBoardSquare);
+}
+
+function render(){
+  const auto = autoMarkedTiles();
+  for (let i=0;i<64;i++){
+    const el = tileEls[i];
+    const reg = state.regionMap[i];
+    el.style.background = state.palette[reg];
+    el.classList.remove('hint-glow');
+    let inner = '';
+    if (state.placed.has(i)){
+      inner = `<div class="goat-icon">${goatSVG('#FFFFFF')}</div>`;
+    } else if (i === state.wrongTile){
+      inner = `<div class="wrong-icon">${wrongCrossSVG()}</div>`;
+    } else if (auto.has(i) || state.manualMarks.has(i)){
+      inner = `<div class="mark-icon">${markSVG()}</div>`;
+    }
+    el.innerHTML = inner;
+    if (i === state.hintTile) el.classList.add('hint-glow');
+  }
+  levelValueEl.textContent = state.level;
+  progressValueEl.textContent = state.placed.size + '/8';
+  renderMistakes();
+  undoBtn.disabled = state.history.length === 0 || state.status !== 'playing';
+  hintBtn.disabled = state.status !== 'playing';
+  restartBtn.disabled = state.status !== 'playing';
+  solveBtn.disabled = state.status !== 'playing';
+}
+
+function renderMistakes(){
+  mistakesRowEl.innerHTML = '';
+  for (let i=0;i<3;i++){
+    const d = document.createElement('div');
+    d.className = 'mistake-cross';
+    d.innerHTML = crossSVG(i < state.mistakes);
+    mistakesRowEl.appendChild(d);
+  }
+}
+
+/* ===================== Interaction ===================== */
+
+const tapTimers = {};
+const DOUBLE_TAP_MS = 300;
+
+function onTileClick(e){
+  if (state.status !== 'playing' || state.animating) return;
+  const tile = parseInt(e.currentTarget.dataset.tile, 10);
+  if (state.placed.has(tile)) return; // tile occupied by a correct goat; ignore
+
+  if (tapTimers[tile]){
+    clearTimeout(tapTimers[tile]);
+    delete tapTimers[tile];
+    attemptPlacement(tile);
+    return;
+  }
+  tapTimers[tile] = setTimeout(() => {
+    delete tapTimers[tile];
+    toggleMark(tile);
+  }, DOUBLE_TAP_MS);
+}
+
+function toggleMark(tile){
+  vibrate(8);
+  if (state.manualMarks.has(tile)){
+    state.manualMarks.delete(tile);
+  } else {
+    state.manualMarks.add(tile);
+  }
+  state.history.push({ type:'mark', tile });
+  render();
+  saveLocal();
+}
+
+function attemptPlacement(tile){
+  if (state.solution.has(tile)){
+    const hadManualMark = state.manualMarks.has(tile);
+    state.manualMarks.delete(tile);
+    state.placed.set(tile, regionOf(tile));
+    state.hintTile = -1;
+    state.history.push({ type:'place', tile, hadManualMark });
+    if (state.placed.size === 8){
+      state.status = 'success';
+      vibrate([15, 50, 15, 50, 25]);
+      render();
+      setTimeout(showSuccess, 350);
+      saveLocal();
+      return;
+    }
+    vibrate(14);
+    render();
+    saveLocal();
+  } else {
+    doMistake(tile);
+  }
+}
+
+function doMistake(tile){
+  state.animating = true;
+  state.mistakes++;
+  state.wrongTile = tile;
+  vibrate([15, 40, 45]);
+  render();
+  const reg = state.regionMap[tile];
+  chompGoatEl.innerHTML = goatSVG(state.palette[reg]);
+  chompOverlay.classList.add('show');
+  chompGoatEl.style.animation = 'none';
+  chompTigerEl.style.animation = 'none';
+  void chompGoatEl.offsetWidth;
+  chompGoatEl.style.animation = '';
+  chompTigerEl.style.animation = '';
+
+  setTimeout(() => {
+    chompOverlay.classList.remove('show');
+    state.animating = false;
+    state.wrongTile = -1;
+    if (state.mistakes >= 3){
+      state.status = 'failed';
+      render();
+      setTimeout(showFailed, 200);
+    } else {
+      render();
+    }
+    saveLocal();
+  }, 900);
+}
+
+function doUndo(){
+  if (state.history.length === 0 || state.status !== 'playing') return;
+  const last = state.history.pop();
+  if (last.type === 'mark'){
+    if (state.manualMarks.has(last.tile)) state.manualMarks.delete(last.tile);
+    else state.manualMarks.add(last.tile);
+  } else if (last.type === 'place'){
+    state.placed.delete(last.tile);
+    if (last.hadManualMark) state.manualMarks.add(last.tile);
+  }
+  render();
+  saveLocal();
+}
+
+function doHint(){
+  if (state.status !== 'playing') return;
+  // sizes are known from BOARDS_DATA; find region id with size 1
+  const b = BOARDS_DATA[state.boardIndex];
+  const counts = new Array(8).fill(0);
+  for (const r of b.regionMap) counts[r]++;
+  let targetTile = -1;
+  const singleRegionId = counts.findIndex(c => c === 1);
+  if (singleRegionId >= 0){
+    const singleTile = b.regionMap.findIndex(r => r === singleRegionId);
+    if (!state.placed.has(singleTile)) targetTile = singleTile;
+  }
+  if (targetTile < 0){
+    const remaining = [...state.solution].filter(t => !state.placed.has(t));
+    if (remaining.length) targetTile = remaining[Math.floor(Math.random()*remaining.length)];
+  }
+  if (targetTile < 0) return;
+  state.hintTile = targetTile;
+  render();
+  setTimeout(() => {
+    if (state.hintTile === targetTile){
+      state.hintTile = -1;
+      render();
+    }
+  }, 1600);
+}
+
+function doRestart(){
+  startLevel(state.level, state.boardIndex);
+}
+
+function doSolve(){
+  if (state.status !== 'playing') return;
+  state.hintTile = -1;
+  for (const tile of state.solution){
+    if (!state.placed.has(tile)) state.placed.set(tile, regionOf(tile));
+  }
+  state.manualMarks.clear();
+  state.status = 'success';
+  state.autoSolved = true;
+  render();
+  saveLocal();
+  setTimeout(showSuccess, 350);
+}
+
+undoBtn.addEventListener('click', doUndo);
+hintBtn.addEventListener('click', doHint);
+restartBtn.addEventListener('click', doRestart);
+solveBtn.addEventListener('click', doSolve);
+
+/* ===================== Overlays ===================== */
+
+function showSuccess(){
+  if (state.autoSolved){
+    overlayEmoji.textContent = '🧩';
+    overlayTitle.textContent = 'Solved';
+    overlaySub.textContent = 'Here is the full solution for this board.';
+  } else {
+    overlayEmoji.textContent = '🐐';
+    overlayTitle.textContent = 'Success!';
+    overlaySub.textContent = 'All eight goats are safe from the tiger.';
+  }
+  overlayBtn.textContent = 'Next Level';
+  overlayBtn.onclick = () => { hideOverlay(); startLevel(state.level + 1, pickBoardIndex()); };
+  overlayEl.classList.add('show');
+}
+
+function showFailed(){
+  overlayEmoji.textContent = '🐯';
+  overlayTitle.textContent = 'Failed';
+  overlaySub.textContent = 'The tiger found three goats. Try this board again.';
+  overlayBtn.textContent = 'Retry';
+  overlayBtn.onclick = () => { hideOverlay(); startLevel(state.level, state.boardIndex); };
+  overlayEl.classList.add('show');
+}
+
+function hideOverlay(){
+  overlayEl.classList.remove('show');
+}
+
+/* ===================== Local persistence (best-effort) ===================== */
+
+function saveLocal(){
+  try{
+    const data = {
+      boardIndex: state.boardIndex,
+      level: state.level,
+      placed: Array.from(state.placed.entries()),
+      manualMarks: Array.from(state.manualMarks),
+      mistakes: state.mistakes,
+      status: state.status,
+      autoSolved: state.autoSolved,
+      palette: state.palette,
+      usedBoardIndices,
+    };
+    localStorage.setItem('aadupuli_save', JSON.stringify(data));
+  } catch(e){ /* ignore */ }
+}
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem('aadupuli_save');
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e){ return null; }
+}
+
+/* ===================== Level flow ===================== */
+
+function startLevel(level, boardIndex, restore){
+  state = newAttempt(boardIndex, level);
+  if (restore){
+    for (const [t,r] of restore.placed) state.placed.set(t, r);
+    for (const m of restore.manualMarks) state.manualMarks.add(m);
+    state.mistakes = restore.mistakes || 0;
+    state.status = restore.status || 'playing';
+    state.autoSolved = !!restore.autoSolved;
+    if (Array.isArray(restore.palette) && restore.palette.length === 8) state.palette = restore.palette;
+  }
+  hideOverlay();
+  render();
+  saveLocal();
+}
+
+(function init(){
+  const saved = loadLocal();
+  if (saved && BOARDS_DATA[saved.boardIndex]){
+    usedBoardIndices = saved.usedBoardIndices || [];
+    startLevel(saved.level || 1, saved.boardIndex, saved);
+    if (state.status === 'success'){
+      setTimeout(showSuccess, 200);
+    } else if (state.status === 'failed'){
+      setTimeout(showFailed, 200);
+    }
+  } else {
+    startLevel(1, pickBoardIndex());
+  }
+})();
+</script>
+</body>
+</html>

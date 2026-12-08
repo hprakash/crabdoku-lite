@@ -45,8 +45,7 @@ public class BoardView extends View {
     private final Path clipPath = new Path();
 
     private final int[] paletteColors;
-    private final Drawable goatFill;
-    private final Drawable goatLine;
+    private final Drawable[] creatureIcons; // by colour slot
     private final Drawable markIcon;
     private final Drawable wrongIcon;
 
@@ -90,8 +89,10 @@ public class BoardView extends View {
         for (int i = 0; i < paletteColors.length; i++) paletteColors[i] = ta.getColor(i, Color.LTGRAY);
         ta.recycle();
 
-        goatFill = ContextCompat.getDrawable(context, R.drawable.ic_goat_fill);
-        goatLine = ContextCompat.getDrawable(context, R.drawable.ic_goat_line);
+        creatureIcons = new Drawable[SeaCreatures.count()];
+        for (int i = 0; i < creatureIcons.length; i++) {
+            creatureIcons[i] = ContextCompat.getDrawable(context, SeaCreatures.iconForSlot(i));
+        }
         markIcon = ContextCompat.getDrawable(context, R.drawable.ic_mark);
         wrongIcon = ContextCompat.getDrawable(context, R.drawable.ic_wrong);
 
@@ -222,12 +223,12 @@ public class BoardView extends View {
             float left = frame + Board.col(i) * cell;
             float top = frame + Board.row(i) * cell;
             rect.set(left + half, top + half, left + cell - half, top + cell - half);
-            tilePaint.setColor(getPaletteColor(state.colorSlotOfTile(i)));
+            int slot = state.colorSlotOfTile(i);
+            tilePaint.setColor(getPaletteColor(slot));
             canvas.drawRoundRect(rect, tileRadius, tileRadius, tilePaint);
 
-            if (state.hasGoat(i)) {
-                drawIcon(canvas, goatFill, left, top, cell, 0.08f, 0);
-                drawIcon(canvas, goatLine, left, top, cell, 0.08f, 0);
+            if (state.hasPiece(i)) {
+                drawIcon(canvas, creatureIcons[slot % creatureIcons.length], left, top, cell, 0.07f, 0);
             } else if (i == wrongTile) {
                 drawIcon(canvas, wrongIcon, left, top, cell, 0.10f, wrongShake * cell);
             } else if (autoMarked[i] || state.hasManualMark(i)) {
@@ -284,11 +285,11 @@ public class BoardView extends View {
 
     /**
      * First tap waits for the double-tap window; a second tap on the same tile
-     * inside it places a goat, otherwise the wait ends in a mark toggle. A
+     * inside it places a piece, otherwise the wait ends in a mark toggle. A
      * double tap never leaves a stray mark.
      */
     private void handleTap(final int tile) {
-        if (state == null || state.hasGoat(tile)) return;
+        if (state == null || state.hasPiece(tile)) return;
         Runnable pending = pendingSingle[tile];
         if (pending != null) {
             removeCallbacks(pending);

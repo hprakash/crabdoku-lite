@@ -4,26 +4,26 @@
     <string name="alphamine_info">Try our new Hit Game!</string>
     <string name="get_alphamine">Get AlphaMine NOW!</string>
     <string name="skip">skip</string>
-    
+
     <!-- Game -->
     <string name="hud_level">Lv</string>
-    <string name="hud_goats">Goats</string>
+    <string name="hud_friends">Friends</string>
     <string name="hud_progress">%1$d/8</string>
     <string name="mistakes_desc">Mistakes: %1$d of 3</string>
     <string name="btn_undo">Undo</string>
     <string name="btn_hint">Hint</string>
     <string name="btn_restart">Restart</string>
     <string name="btn_solve">Solve</string>
-    <string name="footer_note">Tap to mark · Double-tap to place a goat</string>
+    <string name="footer_note">Tap to mark · Double-tap to place a sea friend</string>
     <string name="ad_placeholder">Ad placeholder — ad comes here</string>
     <string name="board_desc">Puzzle board, 8 by 8</string>
 
     <string name="success_title">Success!</string>
-    <string name="success_sub">All eight goats are safe from the tiger.</string>
+    <string name="success_sub">All eight sea friends are safe from the shark.</string>
     <string name="solved_title">Solved</string>
     <string name="solved_sub">Here is the full solution for this board.</string>
     <string name="failed_title">Failed</string>
-    <string name="failed_sub">The tiger found three goats. Try this board again.</string>
+    <string name="failed_sub">The shark caught three sea friends. Try this board again.</string>
     <string name="btn_next_level">Next Level</string>
     <string name="btn_retry">Retry</string>
 </resources>

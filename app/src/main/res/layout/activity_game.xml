@@ -81,7 +81,7 @@
 
                     <TextView
                         style="@style/Game.HudLabel"
-                        android:text="@string/hud_goats" />
+                        android:text="@string/hud_friends" />
 
                     <TextView
                         android:id="@+id/progressValue"
@@ -217,7 +217,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- ============ Tiger chomp (wrong placement) ============ -->
+    <!-- ============ Shark chomp (wrong placement) ============ -->
     <FrameLayout
         android:id="@+id/chompOverlay"
         android:layout_width="180dp"
@@ -227,22 +227,25 @@
         android:elevation="20dp"
         android:visibility="gone">
 
+        <!-- The creature of the wrong tile's region, on a bubble of its colour -->
         <ImageView
-            android:id="@+id/chompGoat"
-            android:layout_width="70dp"
-            android:layout_height="70dp"
+            android:id="@+id/chompCreature"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
             android:layout_gravity="center"
             android:layout_marginBottom="7dp"
-            android:importantForAccessibility="no" />
+            android:background="@drawable/bg_chomp_bubble"
+            android:importantForAccessibility="no"
+            android:padding="8dp" />
 
         <ImageView
-            android:id="@+id/chompTiger"
+            android:id="@+id/chompShark"
             android:layout_width="160dp"
             android:layout_height="160dp"
             android:layout_gravity="center"
             android:alpha="0"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_tiger" />
+            android:src="@drawable/ic_shark" />
     </FrameLayout>
 
     <!-- ============ Result sheet ============ -->

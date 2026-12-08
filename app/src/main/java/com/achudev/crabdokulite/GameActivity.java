@@ -8,7 +8,7 @@ import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -23,7 +23,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
-import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -37,11 +36,12 @@ import com.achudev.crabdokulite.game.GameState;
 import com.achudev.crabdokulite.game.Haptics;
 import com.achudev.crabdokulite.game.SaveStore;
 import com.achudev.crabdokulite.view.BoardView;
+import com.achudev.crabdokulite.view.SeaCreatures;
 
 import java.util.List;
 import java.util.Random;
 
-/** Aadu Puli game screen. Native port of jssrc/index.html. */
+/** Crabdoku game screen (sea-creature theme). Native port of the jssrc/index.html puzzle. */
 public class GameActivity extends AppCompatActivity implements BoardView.Listener {
 
     private static final long CHOMP_MS = 900;
@@ -66,7 +66,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
     private ImageView[] mistakeViews;
     private View undoBtn, hintBtn, restartBtn, solveBtn;
     private View chompOverlay;
-    private ImageView chompGoat, chompTiger;
+    private ImageView chompCreature, chompShark;
     private View resultOverlay, resultSheet;
     private TextView resultEmoji, resultTitle, resultSub;
     private Button resultBtn;
@@ -134,8 +134,8 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         restartBtn = findViewById(R.id.restartBtn);
         solveBtn = findViewById(R.id.solveBtn);
         chompOverlay = findViewById(R.id.chompOverlay);
-        chompGoat = findViewById(R.id.chompGoat);
-        chompTiger = findViewById(R.id.chompTiger);
+        chompCreature = findViewById(R.id.chompCreature);
+        chompShark = findViewById(R.id.chompShark);
         resultOverlay = findViewById(R.id.resultOverlay);
         resultSheet = findViewById(R.id.resultSheet);
         resultEmoji = findViewById(R.id.resultEmoji);
@@ -268,7 +268,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         haptics.mistake();
         boardView.showWrong(tile);
         render();
-        playChomp(boardView.getPaletteColor(state.colorSlotOfTile(tile)));
+        playChomp(state.colorSlotOfTile(tile));
 
         handler.postDelayed(() -> {
             animating = false;
@@ -281,32 +281,36 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         }, CHOMP_MS);
     }
 
-    private void playChomp(int goatColor) {
-        Drawable fill = DrawableCompat.wrap(ContextCompat.getDrawable(this, R.drawable.ic_goat_fill).mutate());
-        DrawableCompat.setTint(fill, goatColor);
-        Drawable line = ContextCompat.getDrawable(this, R.drawable.ic_goat_line);
-        chompGoat.setImageDrawable(new LayerDrawable(new Drawable[]{fill, line}));
+    /** The wrong tile's creature, on a bubble of its region colour, is gulped by the shark. */
+    private void playChomp(int colorSlot) {
+        chompCreature.setImageResource(SeaCreatures.iconForSlot(colorSlot));
+        Drawable bubble = ContextCompat.getDrawable(this, R.drawable.bg_chomp_bubble);
+        if (bubble instanceof GradientDrawable) {
+            GradientDrawable g = (GradientDrawable) bubble.mutate();
+            g.setColor(boardView.getPaletteColor(colorSlot));
+            chompCreature.setBackground(g);
+        }
 
         if (chompAnim != null) chompAnim.cancel();
         chompOverlay.setVisibility(View.VISIBLE);
 
-        // goat: shrinks and fades into the tiger's mouth
-        ObjectAnimator goat = ObjectAnimator.ofPropertyValuesHolder(chompGoat,
+        // creature: shrinks and fades into the shark's mouth
+        ObjectAnimator creature = ObjectAnimator.ofPropertyValuesHolder(chompCreature,
                 keyframes(View.SCALE_X, new float[]{0f, .55f, .75f, 1f}, new float[]{1f, .9f, .45f, .1f}),
                 keyframes(View.SCALE_Y, new float[]{0f, .55f, .75f, 1f}, new float[]{1f, .9f, .45f, .1f}),
                 keyframes(View.ALPHA, new float[]{0f, .55f, .75f, 1f}, new float[]{1f, 1f, .6f, 0f}));
-        goat.setInterpolator(new AccelerateInterpolator());
+        creature.setInterpolator(new AccelerateInterpolator());
 
-        // tiger: pops in, wobbles, fades out
+        // shark: pops in, wobbles, fades out
         float[] t = {0f, .3f, .55f, .8f, 1f};
-        ObjectAnimator tiger = ObjectAnimator.ofPropertyValuesHolder(chompTiger,
+        ObjectAnimator shark = ObjectAnimator.ofPropertyValuesHolder(chompShark,
                 keyframes(View.ALPHA, t, new float[]{0f, 1f, 1f, 1f, 0f}),
                 keyframes(View.SCALE_X, t, new float[]{.5f, 1.05f, .92f, 1f, .85f}),
                 keyframes(View.SCALE_Y, t, new float[]{.5f, 1.05f, .92f, 1f, .85f}),
                 keyframes(View.ROTATION, t, new float[]{-6f, 3f, -4f, 0f, 0f}));
 
         chompAnim = new AnimatorSet();
-        chompAnim.playTogether(goat, tiger);
+        chompAnim.playTogether(creature, shark);
         chompAnim.setDuration(CHOMP_MS);
         chompAnim.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -366,14 +370,14 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         if (state.isAutoSolved()) {
             showResult("🧩", R.string.solved_title, R.string.solved_sub);
         } else {
-            showResult("🐐", R.string.success_title, R.string.success_sub);
+            showResult("🦀", R.string.success_title, R.string.success_sub);
         }
         resultBtn.setText(R.string.btn_next_level);
         resultBtn.setOnClickListener(v -> startLevel(state.getLevel() + 1, picker.next()));
     }
 
     private void showFailed() {
-        showResult("🐯", R.string.failed_title, R.string.failed_sub);
+        showResult("🦈", R.string.failed_title, R.string.failed_sub);
         resultBtn.setText(R.string.btn_retry);
         resultBtn.setOnClickListener(v -> startLevel(state.getLevel(), state.getBoardIndex()));
     }
