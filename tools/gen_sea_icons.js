@@ -6,7 +6,7 @@
 // Usage:  node tools/gen_sea_icons.js [preview.html]
 //
 // Every creature is drawn on a 100x100 canvas with a white body and a dark
-// outline, so it reads on any of the 8 region colours. Shapes are drawn in
+// outline, so it reads on any of the 12 region colours. Shapes are drawn in
 // list order (later shapes on top).
 
 const fs = require('fs');
@@ -164,6 +164,52 @@ const CREATURES = {
     { d: ellipseD(61, 33, 3.6, 2.2), fill: BLUSH },
     line('M52,52 h8 M51,58 h10 M53,64 h7', 2.6),
   ],
+
+  whale: [
+    line('M38,30 Q36,20 29,15 M38,30 L38,14 M38,30 Q40,20 47,15', 3.4),
+    fill('M70,60 Q82,56 84,42 Q78,36 78,28 Q88,30 92,40 Q96,32 96,24 Q102,40 92,52 Q84,64 70,70 Z', BODY, 4, { join: 'round' }),
+    fill('M8,60 C8,40 28,32 48,34 C66,36 78,48 78,62 C78,76 62,82 42,82 C22,82 8,74 8,60 Z', BODY, 4.5),
+    line('M16,70 Q40,80 68,72 M22,75 Q40,82 60,78', 2.6),
+    fill('M40,70 Q42,86 56,84 Q52,76 50,70 Z', BODY, 3.6, { join: 'round' }),
+    ...eye(28, 54, 4.2),
+    { d: ellipseD(38, 62, 4.2, 2.6), fill: BLUSH },
+    line('M12,62 Q18,66 24,63', 3.2),
+  ],
+
+  clam: [
+    fill('M40,80 L60,80 L58,92 L42,92 Z', BODY, 3.6, { join: 'round' }),
+    fill('M50,86 L12,50 Q14,40 22,40 Q24,28 34,28 Q38,17 50,18 Q62,17 66,28 Q76,28 78,40 Q86,40 88,50 Z', BODY, 4.5, { join: 'round' }),
+    line('M22,40 L29,48 M34,28 L38,38 M50,18 L50,30 M66,28 L62,38 M78,40 L71,48', 3),
+    ...eye(41, 56, 4),
+    ...eye(59, 56, 4),
+    ...cheeks(33, 67, 64),
+    line('M45,64 Q50,69 55,64', 3.2),
+  ],
+
+  squid: [
+    ...tube('M41,62 Q32,76 37,90', 4.5),
+    ...tube('M47,63 Q45,78 47,92', 4.5),
+    ...tube('M53,63 Q55,78 53,92', 4.5),
+    ...tube('M59,62 Q68,76 63,90', 4.5),
+    ...both('M37,22 L20,36 L37,42 Z', (d) => fill(d, BODY, 4, { join: 'round' })),
+    fill('M50,6 C66,20 68,42 64,62 Q50,68 36,62 C32,42 34,20 50,6 Z', BODY, 4.5, { join: 'round' }),
+    ...eye(43.5, 46, 3.8),
+    ...eye(56.5, 46, 3.8),
+    ...cheeks(39, 61, 54),
+    line('M46,55 Q50,59 54,55', 3),
+    line('M46,18 Q48,14 51,13', 2.4),
+  ],
+
+  ray: [
+    line('M50,74 Q52,86 62,95', 3.6),
+    fill('M50,26 Q62,28 70,40 Q84,44 95,58 Q76,58 66,64 Q58,74 50,76 Q42,74 34,64 Q24,58 5,58 Q16,44 30,40 Q38,28 50,26 Z', BODY, 4.5, { join: 'round' }),
+    ...both('M42,30 Q37,24 40,18', (d) => line(d, 3.6)),
+    ...eye(42, 46, 3.8),
+    ...eye(58, 46, 3.8),
+    ...cheeks(35, 65, 54),
+    line('M45,55 Q50,60 55,55', 3.2),
+    line('M22,50 Q28,47 33,48 M78,50 Q72,47 67,48', 2.4),
+  ],
 };
 
 // The predator shown on a wrong placement.
@@ -233,7 +279,8 @@ console.log('Wrote', Object.keys(all).length, 'drawables to', drawableDir);
 
 const previewPath = process.argv[2];
 if (previewPath) {
-  const palette = ['#FDE48A', '#C9B6E8', '#F7B77E', '#F6A8C4', '#7FD4C1', '#A9D98C', '#EF8E8E', '#9FC6ED'];
+  const palette = ['#FDE48A', '#C9B6E8', '#F7B77E', '#F6A8C4', '#7FD4C1', '#A9D98C', '#EF8E8E', '#9FC6ED',
+    '#E3CBA5', '#D8EC7C', '#E4A2E8', '#B3BFCC'];
   const cells = Object.entries(all).map(([name, shapes], i) => `
     <figure>
       <div class="big">${toSvg(shapes, 180)}</div>

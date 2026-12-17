@@ -8,7 +8,7 @@
     <!-- Game -->
     <string name="hud_level">Lv</string>
     <string name="hud_friends">Friends</string>
-    <string name="hud_progress">%1$d/8</string>
+    <string name="hud_progress">%1$d/%2$d</string>
     <string name="mistakes_desc">Mistakes: %1$d of 3</string>
     <string name="btn_undo">Undo</string>
     <string name="btn_hint">Hint</string>
@@ -16,10 +16,10 @@
     <string name="btn_solve">Solve</string>
     <string name="footer_note">Tap to mark · Double-tap to place a sea friend</string>
     <string name="ad_placeholder">Ad placeholder — ad comes here</string>
-    <string name="board_desc">Puzzle board, 8 by 8</string>
+    <string name="board_desc">Puzzle board, %1$d by %1$d</string>
 
     <string name="success_title">Success!</string>
-    <string name="success_sub">All eight sea friends are safe from the shark.</string>
+    <string name="success_sub">All your sea friends are safe from the shark.</string>
     <string name="solved_title">Solved</string>
     <string name="solved_sub">Here is the full solution for this board.</string>
     <string name="failed_title">Failed</string>

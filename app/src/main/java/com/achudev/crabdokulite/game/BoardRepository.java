@@ -16,8 +16,8 @@ import java.util.List;
 
 /**
  * Loads the level bank from assets/boards.json. The boards are generated and
- * validated offline by jssrc/tools (unique solution only), so nothing is
- * generated on the device.
+ * validated offline by tools/gen_boards.js (unique solution only), so nothing
+ * is generated on the device.
  */
 public final class BoardRepository {
 
@@ -44,7 +44,12 @@ public final class BoardRepository {
         List<Board> boards = new ArrayList<>(arr.length());
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.getJSONObject(i);
-            boards.add(new Board(toIntArray(o.getJSONArray("regionMap")), toIntArray(o.getJSONArray("solution"))));
+            Board board = new Board(toIntArray(o.getJSONArray("regionMap")), toIntArray(o.getJSONArray("solution")));
+            // "size" is optional (older 8x8 boards lack it); when present it must agree
+            if (o.has("size") && o.getInt("size") != board.size()) {
+                throw new JSONException("board " + i + ": size " + o.getInt("size") + " does not match its regionMap");
+            }
+            boards.add(board);
         }
         return Collections.unmodifiableList(boards);
     }

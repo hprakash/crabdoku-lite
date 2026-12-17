@@ -20,16 +20,20 @@ import java.util.Set;
 public final class GameState {
 
     public static final int MAX_MISTAKES = 3;
-    public static final int PALETTE_SIZE = 8;
+    /**
+     * Number of region colours (and sea creatures) in R.array.region_palette.
+     * More than the largest board needs, so boards differ in which colours they use.
+     */
+    public static final int PALETTE_SIZE = 12;
 
     public enum Status { PLAYING, SUCCESS, FAILED }
 
     public enum PlaceResult {
-        /** Not playing, or a piece is already on the tile. Nothing changed. */
+        /** Not playing, a void cell, or a piece is already on the tile. Nothing changed. */
         IGNORED,
         /** Correct piece, puzzle not finished yet. */
         CORRECT,
-        /** Correct piece and it was the eighth: status is now SUCCESS. */
+        /** Correct piece and it was the last one: status is now SUCCESS. */
         SOLVED,
         /** Wrong tile: one mistake added, still playing. */
         WRONG,
@@ -52,7 +56,7 @@ public final class GameState {
     private final Board board;
     private final int boardIndex;
     private final int level;
-    private final int[] palette; // palette[regionId] = colour slot 0..7
+    private final int[] palette; // palette[regionId] = distinct colour slot 0..PALETTE_SIZE-1
 
     private final Set<Integer> placed = new LinkedHashSet<>();
     private final Set<Integer> manualMarks = new LinkedHashSet<>();
@@ -65,11 +69,11 @@ public final class GameState {
         this.board = board;
         this.boardIndex = boardIndex;
         this.level = level;
-        this.palette = isPermutation(palette) ? palette.clone() : identityPalette();
+        this.palette = isValidPalette(palette, board.size()) ? palette.clone() : identityPalette(board.size());
     }
 
     public static GameState newGame(Board board, int boardIndex, int level, Random random) {
-        return new GameState(board, boardIndex, level, shuffledPalette(random));
+        return new GameState(board, boardIndex, level, shuffledPalette(board.size(), random));
     }
 
     // ------------------------------------------------------------------ queries
@@ -86,36 +90,39 @@ public final class GameState {
     public boolean hasPiece(int tile) { return placed.contains(tile); }
     public boolean hasManualMark(int tile) { return manualMarks.contains(tile); }
 
-    /** Colour slot (0..7) for the region of this tile. */
+    /** Colour slot (0..PALETTE_SIZE-1) for the region of this tile, or -1 for a void cell. */
     public int colorSlotOfTile(int tile) {
-        return palette[board.regionOf(tile)];
+        int reg = board.regionOf(tile);
+        return reg == Board.VOID ? -1 : palette[reg];
     }
 
     public int[] getPalette() { return palette.clone(); }
 
     /**
      * Tiles that are automatically crossed out by the pieces on the board:
-     * each piece's row, column, region and 8 neighbours, minus piece tiles.
-     * Never stored, always recomputed, so undo stays correct.
+     * each piece's row, column, region and 8 neighbours, minus piece tiles
+     * and void cells. Never stored, always recomputed, so undo stays correct.
      */
     public boolean[] autoMarked() {
-        boolean[] marked = new boolean[Board.TILES];
+        int n = board.size();
+        boolean[] marked = new boolean[board.tiles()];
         for (int tile : placed) {
-            int r = Board.row(tile), c = Board.col(tile);
+            int r = board.row(tile), c = board.col(tile);
             int reg = board.regionOf(tile);
-            for (int k = 0; k < Board.N; k++) {
-                marked[Board.idx(r, k)] = true;
-                marked[Board.idx(k, c)] = true;
+            for (int k = 0; k < n; k++) {
+                marked[board.idx(r, k)] = true;
+                marked[board.idx(k, c)] = true;
             }
             for (int dr = -1; dr <= 1; dr++) {
                 for (int dc = -1; dc <= 1; dc++) {
                     int nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < Board.N && nc >= 0 && nc < Board.N) marked[Board.idx(nr, nc)] = true;
+                    if (nr >= 0 && nr < n && nc >= 0 && nc < n) marked[board.idx(nr, nc)] = true;
                 }
             }
-            for (int i = 0; i < Board.TILES; i++) if (board.regionOf(i) == reg) marked[i] = true;
+            for (int i = 0; i < marked.length; i++) if (board.regionOf(i) == reg) marked[i] = true;
         }
         for (int tile : placed) marked[tile] = false;
+        for (int i = 0; i < marked.length; i++) if (!board.isPlayable(i)) marked[i] = false;
         return marked;
     }
 
@@ -123,7 +130,7 @@ public final class GameState {
 
     /** Single tap. Returns false if ignored. */
     public boolean toggleMark(int tile) {
-        if (!isPlaying() || placed.contains(tile)) return false;
+        if (!isPlaying() || !board.isPlayable(tile) || placed.contains(tile)) return false;
         if (!manualMarks.remove(tile)) manualMarks.add(tile);
         history.push(new Move(false, tile, false));
         return true;
@@ -131,12 +138,12 @@ public final class GameState {
 
     /** Double tap: try to place a creature. */
     public PlaceResult place(int tile) {
-        if (!isPlaying() || placed.contains(tile)) return PlaceResult.IGNORED;
+        if (!isPlaying() || !board.isPlayable(tile) || placed.contains(tile)) return PlaceResult.IGNORED;
         if (board.isSolutionTile(tile)) {
             boolean hadMark = manualMarks.remove(tile);
             placed.add(tile);
             history.push(new Move(true, tile, hadMark));
-            if (placed.size() == Board.N) {
+            if (placed.size() == board.size()) {
                 status = Status.SUCCESS;
                 return PlaceResult.SOLVED;
             }
@@ -172,7 +179,7 @@ public final class GameState {
         int[] sizes = board.regionSizes();
         for (int reg = 0; reg < sizes.length; reg++) {
             if (sizes[reg] == 1) {
-                for (int t = 0; t < Board.TILES; t++) {
+                for (int t = 0; t < board.tiles(); t++) {
                     if (board.regionOf(t) == reg && !placed.contains(t)) return t;
                 }
                 break;
@@ -229,7 +236,7 @@ public final class GameState {
         if (marksArr != null) {
             for (int i = 0; i < marksArr.length(); i++) {
                 int t = marksArr.getInt(i);
-                if (t >= 0 && t < Board.TILES && !s.placed.contains(t)) s.manualMarks.add(t);
+                if (board.isPlayable(t) && !s.placed.contains(t)) s.manualMarks.add(t);
             }
         }
         s.mistakes = Math.min(MAX_MISTAKES, Math.max(0, o.optInt("mistakes", 0)));
@@ -240,7 +247,7 @@ public final class GameState {
         }
         s.autoSolved = o.optBoolean("autoSolved", false);
         // keep status consistent with the restored board
-        if (s.placed.size() == Board.N) s.status = Status.SUCCESS;
+        if (s.placed.size() == board.size()) s.status = Status.SUCCESS;
         else if (s.mistakes >= MAX_MISTAKES) s.status = Status.FAILED;
         else if (s.status != Status.PLAYING) s.status = Status.PLAYING;
         return s;
@@ -248,25 +255,33 @@ public final class GameState {
 
     // ------------------------------------------------------------------ helpers
 
-    public static int[] shuffledPalette(Random random) {
-        int[] a = identityPalette();
-        for (int i = a.length - 1; i > 0; i--) {
+    /**
+     * One distinct colour slot per region, picked at random from all
+     * PALETTE_SIZE colours, so colours don't follow region size and small
+     * boards don't always use the same few colours.
+     */
+    public static int[] shuffledPalette(int regions, Random random) {
+        int[] all = new int[PALETTE_SIZE];
+        for (int i = 0; i < all.length; i++) all[i] = i;
+        for (int i = all.length - 1; i > 0; i--) {
             int j = random.nextInt(i + 1);
-            int tmp = a[i];
-            a[i] = a[j];
-            a[j] = tmp;
+            int tmp = all[i];
+            all[i] = all[j];
+            all[j] = tmp;
         }
+        int[] a = new int[regions];
+        System.arraycopy(all, 0, a, 0, regions);
         return a;
     }
 
-    private static int[] identityPalette() {
-        int[] a = new int[PALETTE_SIZE];
+    private static int[] identityPalette(int regions) {
+        int[] a = new int[regions];
         for (int i = 0; i < a.length; i++) a[i] = i;
         return a;
     }
 
-    private static boolean isPermutation(int[] p) {
-        if (p == null || p.length != PALETTE_SIZE) return false;
+    private static boolean isValidPalette(int[] p, int regions) {
+        if (p == null || p.length != regions) return false;
         boolean[] seen = new boolean[PALETTE_SIZE];
         for (int v : p) {
             if (v < 0 || v >= PALETTE_SIZE || seen[v]) return false;

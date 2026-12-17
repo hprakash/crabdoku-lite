@@ -14,7 +14,7 @@
     <color name="gray">#C9C2B4</color>
     <color name="scrim">#471F1914</color>
 
-    <!-- Region palette; shuffled per level -->
+    <!-- Region palette: each level picks one distinct colour per region at random -->
     <color name="region_yellow">#FDE48A</color>
     <color name="region_purple">#C9B6E8</color>
     <color name="region_orange">#F7B77E</color>
@@ -23,6 +23,10 @@
     <color name="region_green">#A9D98C</color>
     <color name="region_coral">#EF8E8E</color>
     <color name="region_blue">#9FC6ED</color>
+    <color name="region_sand">#E3CBA5</color>
+    <color name="region_lime">#D8EC7C</color>
+    <color name="region_orchid">#E4A2E8</color>
+    <color name="region_slate">#B3BFCC</color>
     <array name="region_palette">
         <item>@color/region_yellow</item>
         <item>@color/region_purple</item>
@@ -32,5 +36,9 @@
         <item>@color/region_green</item>
         <item>@color/region_coral</item>
         <item>@color/region_blue</item>
+        <item>@color/region_sand</item>
+        <item>@color/region_lime</item>
+        <item>@color/region_orchid</item>
+        <item>@color/region_slate</item>
     </array>
 </resources>

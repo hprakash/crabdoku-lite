@@ -24,9 +24,11 @@ import com.achudev.crabdokulite.game.Board;
 import com.achudev.crabdokulite.game.GameState;
 
 /**
- * Draws the 8x8 board and turns taps into "mark" (single tap) or "place"
- * (double tap on the same tile) callbacks. Always square: it measures itself
- * to the smaller of the width and height it is offered.
+ * Draws the n x n board (n = Board.MIN_SIZE..Board.MAX_SIZE) and turns taps into "mark" (single tap) or
+ * "place" (double tap on the same tile) callbacks. The view is always square:
+ * it measures itself to the smaller of the width and height it is offered.
+ * Void cells are not drawn and ignore taps; the white frame follows the
+ * outline of the playable cells, so shaped boards show their shape.
  */
 public class BoardView extends View {
 
@@ -51,17 +53,17 @@ public class BoardView extends View {
 
     private final float frame;      // white frame around the board
     private final float gap;        // white line between tiles
-    private final float cornerRadius;
+    private final float cornerRadius; // largest corner rounding of the frame
     private final float tileRadius;
 
     private GameState state;
-    private boolean[] autoMarked = new boolean[Board.TILES];
+    private boolean[] autoMarked = new boolean[0];
     private Listener listener;
     private boolean inputEnabled = true;
 
     // double-tap detection, per tile (same rules as the web version)
     private final long doubleTapMs = ViewConfiguration.getDoubleTapTimeout();
-    private final Runnable[] pendingSingle = new Runnable[Board.TILES];
+    private final Runnable[] pendingSingle = new Runnable[Board.MAX_SIZE * Board.MAX_SIZE];
     private int downTile = -1;
 
     // transient effects
@@ -98,7 +100,7 @@ public class BoardView extends View {
 
         glowPaint.setColor(Color.WHITE);
         setClickable(true);
-        setContentDescription(context.getString(R.string.board_desc));
+        setContentDescription(context.getString(R.string.board_desc, 8));
     }
 
     public void setListener(Listener listener) {
@@ -111,18 +113,23 @@ public class BoardView extends View {
     }
 
     public void setState(GameState state) {
+        cancelPendingTaps();
         this.state = state;
+        if (state != null) {
+            int n = state.getBoard().size();
+            setContentDescription(getContext().getString(R.string.board_desc, n));
+        }
         refresh();
     }
 
     /** Recompute auto-marks and redraw after the state changed. */
     public void refresh() {
-        autoMarked = state != null ? state.autoMarked() : new boolean[Board.TILES];
+        autoMarked = state != null ? state.autoMarked() : new boolean[0];
         invalidate();
     }
 
     public int getPaletteColor(int slot) {
-        return paletteColors[slot % paletteColors.length];
+        return paletteColors[Math.floorMod(slot, paletteColors.length)];
     }
 
     // ------------------------------------------------------------------ effects
@@ -185,24 +192,22 @@ public class BoardView extends View {
         setMeasuredDimension(side, side);
     }
 
-    @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        super.onSizeChanged(w, h, oldw, oldh);
-        clipPath.reset();
-        clipPath.addRoundRect(0, 0, w, h, cornerRadius, cornerRadius, Path.Direction.CW);
-    }
-
     private float cellSize() {
-        return (Math.min(getWidth(), getHeight()) - 2 * frame) / Board.N;
+        if (state == null) return 0;
+        return (Math.min(getWidth(), getHeight()) - 2 * frame) / state.getBoard().size();
     }
 
+    /** Playable tile under the point, or -1 (outside the board or a void cell). */
     private int tileAt(float x, float y) {
         float cell = cellSize();
         if (cell <= 0) return -1;
+        Board board = state.getBoard();
+        int n = board.size();
         int c = (int) Math.floor((x - frame) / cell);
         int r = (int) Math.floor((y - frame) / cell);
-        if (r < 0 || r >= Board.N || c < 0 || c >= Board.N) return -1;
-        return Board.idx(r, c);
+        if (r < 0 || r >= n || c < 0 || c >= n) return -1;
+        int tile = board.idx(r, c);
+        return board.isPlayable(tile) ? tile : -1;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -210,18 +215,37 @@ public class BoardView extends View {
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
+        if (state == null) return;
+        Board board = state.getBoard();
+        float cell = cellSize();
+        if (cell <= 0) return;
+
+        // Round the outer corners, but never by more than about half a tile,
+        // or the corner tiles of the largest boards would be cut off.
+        float radius = Math.min(cornerRadius, cell * 0.5f + frame);
+        int side = Math.min(getWidth(), getHeight());
+        clipPath.reset();
+        clipPath.addRoundRect(0, 0, side, side, radius, radius, Path.Direction.CW);
         int save = canvas.save();
         canvas.clipPath(clipPath);
-        canvas.drawColor(Color.WHITE);
-        if (state == null) {
-            canvas.restoreToCount(save);
-            return;
+
+        // White frame: each playable cell grown by the frame width. Neighbours
+        // overlap, so a full square board gets one solid white square and a
+        // shaped board gets a frame that follows its outline.
+        tilePaint.setColor(Color.WHITE);
+        for (int i = 0; i < board.tiles(); i++) {
+            if (!board.isPlayable(i)) continue;
+            float left = frame + board.col(i) * cell;
+            float top = frame + board.row(i) * cell;
+            rect.set(left - frame, top - frame, left + cell + frame, top + cell + frame);
+            canvas.drawRoundRect(rect, frame * 2, frame * 2, tilePaint);
         }
-        float cell = cellSize();
+
         float half = gap / 2f;
-        for (int i = 0; i < Board.TILES; i++) {
-            float left = frame + Board.col(i) * cell;
-            float top = frame + Board.row(i) * cell;
+        for (int i = 0; i < board.tiles(); i++) {
+            if (!board.isPlayable(i)) continue;
+            float left = frame + board.col(i) * cell;
+            float top = frame + board.row(i) * cell;
             rect.set(left + half, top + half, left + cell - half, top + cell - half);
             int slot = state.colorSlotOfTile(i);
             tilePaint.setColor(getPaletteColor(slot));
@@ -231,7 +255,7 @@ public class BoardView extends View {
                 drawIcon(canvas, creatureIcons[slot % creatureIcons.length], left, top, cell, 0.07f, 0);
             } else if (i == wrongTile) {
                 drawIcon(canvas, wrongIcon, left, top, cell, 0.10f, wrongShake * cell);
-            } else if (autoMarked[i] || state.hasManualMark(i)) {
+            } else if ((i < autoMarked.length && autoMarked[i]) || state.hasManualMark(i)) {
                 drawIcon(canvas, markIcon, left, top, cell, 0.22f, 0);
             }
 

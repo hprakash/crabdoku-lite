@@ -88,7 +88,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         bars.setAppearanceLightNavigationBars(true);
 
         boards = BoardRepository.load(this);
-        picker = new BoardPicker(boards.size(), random);
+        picker = BoardPicker.forBoards(boards, random);
         saveStore = new SaveStore(this);
         haptics = new Haptics(this);
 
@@ -118,7 +118,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
                 handler.postDelayed(this::showFailed, 200);
             }
         } else {
-            startLevel(1, picker.next());
+            startLevel(1, picker.nextForLevel(1));
         }
     }
 
@@ -191,7 +191,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
     private void render() {
         boardView.refresh();
         levelValue.setText(String.valueOf(state.getLevel()));
-        progressValue.setText(getString(R.string.hud_progress, state.getPlacedCount()));
+        progressValue.setText(getString(R.string.hud_progress, state.getPlacedCount(), state.getBoard().size()));
         int red = ContextCompat.getColor(this, R.color.red);
         int gray = ContextCompat.getColor(this, R.color.gray);
         for (int i = 0; i < mistakeViews.length; i++) {
@@ -373,7 +373,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
             showResult("🦀", R.string.success_title, R.string.success_sub);
         }
         resultBtn.setText(R.string.btn_next_level);
-        resultBtn.setOnClickListener(v -> startLevel(state.getLevel() + 1, picker.next()));
+        resultBtn.setOnClickListener(v -> startLevel(state.getLevel() + 1, picker.nextForLevel(state.getLevel() + 1)));
     }
 
     private void showFailed() {
