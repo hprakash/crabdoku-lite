@@ -194,19 +194,37 @@
         </LinearLayout>
 
         <!-- Ad slot (placeholder until an ad SDK is added) -->
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/adSlot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_ad_slot"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingStart="14dp"
             android:paddingTop="10dp"
             android:paddingEnd="14dp"
             android:paddingBottom="8dp">
 
             <TextView
-                android:layout_width="match_parent"
+                android:id="@+id/prevLevelBtn"
+                android:layout_width="40dp"
                 android:layout_height="64dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_ad_box"
+                android:clickable="true"
+                android:contentDescription="Previous game"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="◀"
+                android:textColor="#8C2B2420"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="64dp"
+                android:layout_weight="1"
                 android:background="@drawable/bg_ad_box"
                 android:gravity="center"
                 android:text="@string/ad_placeholder"
@@ -214,7 +232,22 @@
                 android:textColor="#8C2B2420"
                 android:textSize="12sp"
                 android:textStyle="bold" />
-        </FrameLayout>
+
+            <TextView
+                android:id="@+id/nextLevelBtn"
+                android:layout_width="40dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_ad_box"
+                android:clickable="true"
+                android:contentDescription="Next game"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="▶"
+                android:textColor="#8C2B2420"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- ============ Shark chomp (wrong placement) ============ -->

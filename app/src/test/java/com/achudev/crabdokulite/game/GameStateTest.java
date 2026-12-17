@@ -117,9 +117,9 @@ public class GameStateTest {
         for (int t = 0; t < board.tiles(); t++) {
             if (t == piece) continue;
             int tr = board.row(t), tc = board.col(t);
-            boolean expected = tr == r || tc == c
+            boolean expected = board.isPlayable(t) && (tr == r || tc == c
                     || (Math.abs(tr - r) <= 1 && Math.abs(tc - c) <= 1)
-                    || board.regionOf(t) == board.regionOf(piece);
+                    || board.regionOf(t) == board.regionOf(piece));
             assertEquals("tile " + t, expected, auto[t]);
         }
         state.undo();

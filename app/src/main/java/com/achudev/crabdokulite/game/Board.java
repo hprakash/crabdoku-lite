@@ -19,11 +19,21 @@ public final class Board {
     /** Region id of a cell that is not part of the board. */
     public static final int VOID = -1;
 
+    private final int id;
     private final int size;
     private final int[] regionMap;   // size*size entries, region id 0..size-1 or VOID
     private final int[] solution;    // size piece tiles, index = row
+    private final int[] palette;     // optional pre-defined colour slots, length size
 
     public Board(int[] regionMap, int[] solution) {
+        this(-1, regionMap, solution, null);
+    }
+
+    public Board(int[] regionMap, int[] solution, int[] palette) {
+        this(-1, regionMap, solution, palette);
+    }
+
+    public Board(int id, int[] regionMap, int[] solution, int[] palette) {
         int n = (int) Math.round(Math.sqrt(regionMap.length));
         if (n < 1 || n * n != regionMap.length) {
             throw new IllegalArgumentException("regionMap must be square, got " + regionMap.length + " entries");
@@ -37,9 +47,16 @@ public final class Board {
                 throw new IllegalArgumentException("solution tile " + t + " is not playable");
             }
         }
+        this.id = id;
         this.size = n;
         this.regionMap = regionMap.clone();
         this.solution = solution.clone();
+        this.palette = palette != null ? palette.clone() : null;
+    }
+
+    /** Primary key of this board (1000+ in boards.json, or -1 if constructed without one). */
+    public int getId() {
+        return id;
     }
 
     /** Side length of the grid; also the number of regions and pieces. */
@@ -69,6 +86,10 @@ public final class Board {
         return solution.clone();
     }
 
+    public int[] getPalette() {
+        return palette == null ? null : palette.clone();
+    }
+
     public boolean isSolutionTile(int tile) {
         for (int t : solution) if (t == tile) return true;
         return false;
@@ -95,6 +116,6 @@ public final class Board {
 
     @Override
     public String toString() {
-        return "Board{size=" + size + ", solution=" + Arrays.toString(solution) + "}";
+        return "Board{id=" + id + ", size=" + size + ", solution=" + Arrays.toString(solution) + "}";
     }
 }

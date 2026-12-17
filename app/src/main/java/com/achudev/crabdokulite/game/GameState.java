@@ -72,8 +72,16 @@ public final class GameState {
         this.palette = isValidPalette(palette, board.size()) ? palette.clone() : identityPalette(board.size());
     }
 
+    public static GameState newGame(Board board, int boardIndex, int level) {
+        int[] boardPalette = board.getPalette();
+        int[] palette = isValidPalette(boardPalette, board.size())
+                ? boardPalette
+                : identityPalette(board.size());
+        return new GameState(board, boardIndex, level, palette);
+    }
+
     public static GameState newGame(Board board, int boardIndex, int level, Random random) {
-        return new GameState(board, boardIndex, level, shuffledPalette(board.size(), random));
+        return newGame(board, boardIndex, level);
     }
 
     // ------------------------------------------------------------------ queries
@@ -205,6 +213,7 @@ public final class GameState {
 
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
+        o.put("boardId", board.getId());
         o.put("boardIndex", boardIndex);
         o.put("level", level);
         o.put("placed", toJsonArray(placed));
@@ -220,7 +229,8 @@ public final class GameState {
 
     /** Rebuilds an attempt from {@link #toJson()}. Undo history is not restored. */
     public static GameState fromJson(JSONObject o, List<Board> boards) throws JSONException {
-        int boardIndex = o.getInt("boardIndex");
+        int boardIndex = o.has("boardId") ? BoardRepository.indexOfId(boards, o.getInt("boardId")) : -1;
+        if (boardIndex < 0) boardIndex = o.getInt("boardIndex");
         if (boardIndex < 0 || boardIndex >= boards.size()) throw new JSONException("bad boardIndex");
         Board board = boards.get(boardIndex);
         int[] palette = o.has("palette") ? BoardRepository.toIntArray(o.getJSONArray("palette")) : null;

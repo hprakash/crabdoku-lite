@@ -30,7 +30,6 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.core.widget.ImageViewCompat;
 
 import com.achudev.crabdokulite.game.Board;
-import com.achudev.crabdokulite.game.BoardPicker;
 import com.achudev.crabdokulite.game.BoardRepository;
 import com.achudev.crabdokulite.game.GameState;
 import com.achudev.crabdokulite.game.Haptics;
@@ -38,6 +37,8 @@ import com.achudev.crabdokulite.game.SaveStore;
 import com.achudev.crabdokulite.view.BoardView;
 import com.achudev.crabdokulite.view.SeaCreatures;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -53,7 +54,6 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
     private final Random random = new Random();
 
     private List<Board> boards;
-    private BoardPicker picker;
     private SaveStore saveStore;
     private Haptics haptics;
     private GameState state;
@@ -65,6 +65,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
     private View mistakesRow;
     private ImageView[] mistakeViews;
     private View undoBtn, hintBtn, restartBtn, solveBtn;
+    private View prevLevelBtn, nextLevelBtn;
     private View chompOverlay;
     private ImageView chompCreature, chompShark;
     private View resultOverlay, resultSheet;
@@ -73,6 +74,19 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
 
     private AnimatorSet chompAnim;
     private Runnable clearHint;
+
+    private static final class LevelEntry {
+        final int level;
+        final int boardIndex;
+
+        LevelEntry(int level, int boardIndex) {
+            this.level = level;
+            this.boardIndex = boardIndex;
+        }
+    }
+
+    private final List<LevelEntry> boardHistory = new ArrayList<>();
+    private int historyIndex = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,7 +102,6 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         bars.setAppearanceLightNavigationBars(true);
 
         boards = BoardRepository.load(this);
-        picker = BoardPicker.forBoards(boards, random);
         saveStore = new SaveStore(this);
         haptics = new Haptics(this);
 
@@ -97,6 +110,8 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         hintBtn.setOnClickListener(v -> doHint());
         restartBtn.setOnClickListener(v -> doRestart());
         solveBtn.setOnClickListener(v -> doSolve());
+        prevLevelBtn.setOnClickListener(v -> doPrevBoard());
+        nextLevelBtn.setOnClickListener(v -> doNextBoard());
 
         // While the result sheet is up, Back does nothing (as in the web version).
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -110,7 +125,8 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
 
         SaveStore.Saved saved = saveStore.load(boards);
         if (saved != null) {
-            picker.restoreUsed(saved.usedBoards);
+            boardHistory.add(new LevelEntry(saved.state.getLevel(), saved.state.getBoardIndex()));
+            historyIndex = 0;
             showState(saved.state);
             if (state.getStatus() == GameState.Status.SUCCESS) {
                 handler.postDelayed(this::showSuccess, 200);
@@ -118,7 +134,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
                 handler.postDelayed(this::showFailed, 200);
             }
         } else {
-            startLevel(1, picker.nextForLevel(1));
+            advanceToLevel(1);
         }
     }
 
@@ -133,6 +149,8 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         hintBtn = findViewById(R.id.hintBtn);
         restartBtn = findViewById(R.id.restartBtn);
         solveBtn = findViewById(R.id.solveBtn);
+        prevLevelBtn = findViewById(R.id.prevLevelBtn);
+        nextLevelBtn = findViewById(R.id.nextLevelBtn);
         chompOverlay = findViewById(R.id.chompOverlay);
         chompCreature = findViewById(R.id.chompCreature);
         chompShark = findViewById(R.id.chompShark);
@@ -159,8 +177,22 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
 
     // ------------------------------------------------------------------ level flow
 
+    private int boardIndexForLevel(int level) {
+        return Math.floorMod(level - 1, boards.size());
+    }
+
+    private void advanceToLevel(int level) {
+        int boardIndex = boardIndexForLevel(level);
+        while (boardHistory.size() > historyIndex + 1) {
+            boardHistory.remove(boardHistory.size() - 1);
+        }
+        boardHistory.add(new LevelEntry(level, boardIndex));
+        historyIndex = boardHistory.size() - 1;
+        startLevel(level, boardIndex);
+    }
+
     private void startLevel(int level, int boardIndex) {
-        showState(GameState.newGame(boards.get(boardIndex), boardIndex, level, random));
+        showState(GameState.newGame(boards.get(boardIndex), boardIndex, level));
         save();
     }
 
@@ -183,7 +215,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
     }
 
     private void save() {
-        if (state != null) saveStore.save(state, picker.getUsed());
+        if (state != null) saveStore.save(state, Collections.emptyList());
     }
 
     // ------------------------------------------------------------------ rendering
@@ -205,6 +237,8 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         setButtonEnabled(hintBtn, playing);
         setButtonEnabled(restartBtn, playing);
         setButtonEnabled(solveBtn, playing);
+        setButtonEnabled(prevLevelBtn, !animating && (historyIndex > 0 || state.getLevel() > 1));
+        setButtonEnabled(nextLevelBtn, !animating);
     }
 
     private static void setButtonEnabled(View v, boolean enabled) {
@@ -364,6 +398,32 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
         }
     }
 
+    private void doPrevBoard() {
+        if (animating) return;
+        if (historyIndex > 0) {
+            historyIndex--;
+            LevelEntry entry = boardHistory.get(historyIndex);
+            startLevel(entry.level, entry.boardIndex);
+        } else if (state.getLevel() > 1) {
+            int prevLevel = state.getLevel() - 1;
+            int boardIndex = boardIndexForLevel(prevLevel);
+            boardHistory.add(0, new LevelEntry(prevLevel, boardIndex));
+            historyIndex = 0;
+            startLevel(prevLevel, boardIndex);
+        }
+    }
+
+    private void doNextBoard() {
+        if (animating) return;
+        if (historyIndex + 1 < boardHistory.size()) {
+            historyIndex++;
+            LevelEntry entry = boardHistory.get(historyIndex);
+            startLevel(entry.level, entry.boardIndex);
+        } else {
+            advanceToLevel(state.getLevel() + 1);
+        }
+    }
+
     // ------------------------------------------------------------------ result sheet
 
     private void showSuccess() {
@@ -373,7 +433,7 @@ public class GameActivity extends AppCompatActivity implements BoardView.Listene
             showResult("🦀", R.string.success_title, R.string.success_sub);
         }
         resultBtn.setText(R.string.btn_next_level);
-        resultBtn.setOnClickListener(v -> startLevel(state.getLevel() + 1, picker.nextForLevel(state.getLevel() + 1)));
+        resultBtn.setOnClickListener(v -> advanceToLevel(state.getLevel() + 1));
     }
 
     private void showFailed() {

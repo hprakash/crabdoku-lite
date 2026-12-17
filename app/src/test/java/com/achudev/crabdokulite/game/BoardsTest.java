@@ -9,7 +9,9 @@ import org.junit.Test;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.IntPredicate;
 
 /**
@@ -31,6 +33,15 @@ public class BoardsTest {
         }
         for (int n = Board.MIN_SIZE; n <= Board.MAX_SIZE; n++) {
             assertTrue(n + "x" + n + " boards: " + count[n], count[n] >= MIN_BOARDS_PER_SIZE);
+        }
+    }
+
+    @Test
+    public void everyBoardHasUniqueIdFrom1000() throws Exception {
+        Set<Integer> ids = new HashSet<>();
+        for (Board b : TestBoards.all()) {
+            assertTrue("board id must be >= 1000, got " + b.getId(), b.getId() >= 1000);
+            assertTrue("duplicate board id " + b.getId(), ids.add(b.getId()));
         }
     }
 

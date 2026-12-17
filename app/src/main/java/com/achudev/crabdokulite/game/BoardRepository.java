@@ -44,7 +44,9 @@ public final class BoardRepository {
         List<Board> boards = new ArrayList<>(arr.length());
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.getJSONObject(i);
-            Board board = new Board(toIntArray(o.getJSONArray("regionMap")), toIntArray(o.getJSONArray("solution")));
+            int id = o.optInt("id", 1000 + i);
+            int[] palette = o.has("palette") ? toIntArray(o.getJSONArray("palette")) : null;
+            Board board = new Board(id, toIntArray(o.getJSONArray("regionMap")), toIntArray(o.getJSONArray("solution")), palette);
             // "size" is optional (older 8x8 boards lack it); when present it must agree
             if (o.has("size") && o.getInt("size") != board.size()) {
                 throw new JSONException("board " + i + ": size " + o.getInt("size") + " does not match its regionMap");
@@ -52,6 +54,15 @@ public final class BoardRepository {
             boards.add(board);
         }
         return Collections.unmodifiableList(boards);
+    }
+
+    /** Returns the list index of the board with the given primary key, or -1 if not found. */
+    public static int indexOfId(List<Board> boards, int id) {
+        if (id < 0) return -1;
+        for (int i = 0; i < boards.size(); i++) {
+            if (boards.get(i).getId() == id) return i;
+        }
+        return -1;
     }
 
     static int[] toIntArray(JSONArray a) throws JSONException {
